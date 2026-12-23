@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using AutoMapper;
 using backend.Application.Common.Interfaces;
-using backend.Application.TodoLists.Queries.GetTodos;
+using backend.Application.Common.Models;
 using backend.Domain.Entities;
 using Microsoft.Extensions.Logging;
 using NUnit.Framework;
@@ -34,8 +34,9 @@ public class MappingTests
     }
 
     [Test]
-    [TestCase(typeof(TodoList), typeof(TodoListDto))]
-    [TestCase(typeof(TodoItem), typeof(TodoItemDto))]
+    [TestCase(typeof(Service), typeof(LookupDto))]
+    [TestCase(typeof(ServiceCategory), typeof(LookupDto))]
+    [TestCase(typeof(SalonPosition), typeof(LookupDto))]
     public void ShouldSupportMappingFromSourceToDestination(Type source, Type destination)
     {
         var instance = GetInstanceOf(source);

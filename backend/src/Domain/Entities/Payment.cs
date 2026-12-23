@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace backend.Domain.Entities;
 
 [Index("salon_id", "booking_id", "created_at", Name = "payments_booking_created_idx", IsDescending = new[] { false, false, true })]
+[Index("salon_id", "idempotency_key", Name = "payments_salon_idempotency_key", IsUnique = true)]
 public partial class Payment
 {
     [Key]

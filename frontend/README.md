@@ -1,14 +1,17 @@
-# Reservation frontend
+# فرانت‌اند رزرو سالن زیبایی
 
-Next.js frontend for the Reservation backend. Authentication and todo data are loaded through the backend HTTP API; this application does not connect directly to a database.
+رابط فارسی و راست‌چین مدیریت سالن‌های زیبایی زنانه با Next.js. ارتباط با سرور از طریق API بک‌اند انجام می‌شود و این برنامه مستقیماً به پایگاه داده وصل نمی‌شود.
 
-## Setup
+## اجرا
 
-1. Install dependencies with `npm install`.
-2. Set `BACKEND_API_URL` in `.env.local`. A local file is included for the backend Web project's HTTP profile (`http://localhost:5229`); `.env.example` documents the same setting.
-3. If running the backend through Aspire instead, replace the value with the Web API URL shown in the Aspire dashboard.
-4. Start the frontend with `npm run dev`.
+1. وابستگی‌ها را با `npm install` نصب کنید.
+2. مقدار `BACKEND_API_URL` را در `.env.local` تنظیم کنید؛ فقط آدرس پایهٔ بک‌اند را وارد کنید و `/api` را اضافه نکنید.
+3. با `npm run dev` فرانت‌اند را اجرا کنید.
 
-Next.js automatically loads `.env.local`; the API adapter reads `process.env.BACKEND_API_URL` and appends `/api` to it. Do not include `/api` in the configured origin. The frontend calls the backend's `/api/Users` Identity endpoints and `/api/TodoLists` and `/api/TodoItems` endpoints. Sign-in uses email/password and stores the backend access and refresh tokens in HttpOnly cookies. The backend must be reachable from the Next.js server and middleware runtime.
+ورود و ثبت‌نام از Identity API بک‌اند انجام می‌شود و توکن‌ها در کوکی‌های `HttpOnly` نگهداری می‌شوند. پس از ورود، مدیر می‌تواند سالن را بسازد یا با شناسهٔ سالن موجود متصل شود و نوبت‌ها، خدمات، پرسنل، تعطیلی‌ها و تنظیمات رزرو را مدیریت کند. کلاینت API در `src/api/backend-client.ts` قراردادها و مسیرهای بک‌اند را نگه می‌دارد.
 
-The API adapter lives in `src/api/backend-client.ts`. It centralizes the current backend contract and can later be replaced with or backed by an NSwag-generated client when one is added.
+## محدودیت‌های قرارداد فعلی بک‌اند
+
+- بک‌اند برای رزرو، زمان اولین بازهٔ آزاد را محاسبه می‌کند و API فعلی زمان دلخواه مشتری را نمی‌پذیرد؛ فرم رزرو مدیر نیز رزرو را در اولین زمان آزاد ثبت می‌کند.
+- مسیرهای فهرست خدمات و اطلاعات سالن نیازمند احراز هویت هستند و API عمومی برای کشف سالن/دریافت کاتالوگ عمومی وجود ندارد؛ بنابراین این نسخه پنل مدیریت را ارائه می‌دهد، نه مسیر رزرو عمومی برای مشتری.
+- ثبت پرداخت در پنل به‌عنوان پرداخت دستی ثبت می‌شود و جایگزین درگاه پرداخت آنلاین نیست.

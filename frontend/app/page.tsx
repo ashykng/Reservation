@@ -1,73 +1,29 @@
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
-import { SESSION_COOKIE } from '@/config';
-import { BackendApiError, getTodoLists, type TodoItem } from '@/src/api/backend-client';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from './_components/ui/card';
-import { Separator } from './_components/ui/separator';
-import { UserMenu } from './_components/ui/user-menu';
-import { CreateTodo, CreateTodoList } from './add-todo';
-import { TodoListSelector } from './todo-list-selector';
-import { Todos } from './todos';
+import { SALON_COOKIE, SESSION_COOKIE } from "@/config";
+import { BackendApiError, getSalonCalendar, getSalonClosures, getSalonSetup } from "@/src/api/backend-client";
+import { SalonDashboard } from "./dashboard";
+import { SalonOnboarding } from "./onboarding";
 
-type HomeProps = {
-  searchParams?: { listId?: string | string[] };
-};
+export default async function Home() {
+	const accessToken = cookies().get(SESSION_COOKIE)?.value;
+	if (!accessToken) redirect("/sign-in");
+	const salonId = cookies().get(SALON_COOKIE)?.value;
+	if (!salonId) return <SalonOnboarding />;
 
-export default async function Home({ searchParams }: HomeProps) {
-  const accessToken = cookies().get(SESSION_COOKIE)?.value;
-  if (!accessToken) redirect('/sign-in');
-
-  let lists;
-  try {
-    ({ lists } = await getTodoLists(accessToken));
-  } catch (error) {
-    if (error instanceof BackendApiError && error.status === 401) {
-      redirect('/sign-in');
-    }
-    throw error;
+	const now = new Date();
+	const to = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+	try {
+		const [setup, appointments, closures] = await Promise.all([
+			getSalonSetup(accessToken, salonId),
+			getSalonCalendar(accessToken, salonId, now.toISOString(), to.toISOString()),
+			getSalonClosures(accessToken, salonId),
+		]);
+		return <SalonDashboard setup={setup} appointments={appointments} closures={closures} />;
+	} catch (error) {
+		if (error instanceof BackendApiError && error.status === 401) redirect("/sign-in");
+		if (error instanceof BackendApiError && error.status === 404) return <SalonOnboarding />;
+		return <main className="grid min-h-screen place-items-center bg-[#faf7f8] px-4" dir="rtl"><section className="max-w-lg rounded-3xl bg-white p-8 text-center shadow-sm"><h1 className="text-xl font-bold">دریافت اطلاعات سالن انجام نشد</h1><p className="mt-3 leading-7 text-slate-600">{error instanceof Error ? error.message : "ارتباط با سرور برقرار نشد."}</p><p className="mt-3 text-sm text-slate-500">اتصال بک‌اند و شناسهٔ سالن را بررسی کنید و صفحه را دوباره بارگذاری کنید.</p></section></main>;
   }
-
-  if (lists.length === 0) {
-    return (
-      <Card className="w-full max-w-lg">
-        <CardHeader className="flex flex-row items-center">
-          <CardTitle className="flex-1">TODOs</CardTitle>
-          <UserMenu />
-        </CardHeader>
-        <Separator />
-        <CardContent className="flex flex-col p-6 gap-4">
-          <p>Create a list to start organizing your todos.</p>
-          <CreateTodoList />
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const requestedListId = Array.isArray(searchParams?.listId)
-    ? searchParams.listId[0]
-    : searchParams?.listId;
-  const selectedList =
-    lists.find((list) => String(list.id) === requestedListId) ?? lists[0];
-  const todos: TodoItem[] = selectedList.items;
-
-  return (
-    <Card className="w-full max-w-lg">
-      <CardHeader className="flex flex-row items-center">
-        <CardTitle className="flex-1">TODOs</CardTitle>
-        <UserMenu />
-      </CardHeader>
-      <Separator />
-      <CardContent className="flex flex-col p-6 gap-4">
-        <TodoListSelector lists={lists} selectedListId={selectedList.id} />
-        <CreateTodo listId={selectedList.id} />
-        <Todos todos={todos} listId={selectedList.id} />
-      </CardContent>
-    </Card>
-  );
 }

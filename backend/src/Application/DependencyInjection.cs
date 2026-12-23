@@ -1,5 +1,7 @@
 ﻿using System.Reflection;
+using backend.Application.Bookings;
 using backend.Application.Common.Behaviours;
+using backend.Application.Salons;
 using Microsoft.Extensions.Hosting;
 
 namespace Microsoft.Extensions.DependencyInjection;
@@ -8,7 +10,11 @@ public static class DependencyInjection
 {
     public static void AddApplicationServices(this IHostApplicationBuilder builder)
     {
-        builder.Services.AddAutoMapper(cfg => 
+        builder.Services.AddSingleton<BookingScheduleCalculator>();
+        builder.Services.AddScoped<BookingScheduleService>();
+        builder.Services.AddScoped<SalonManagementAccess>();
+
+        builder.Services.AddAutoMapper(cfg =>
             cfg.AddMaps(Assembly.GetExecutingAssembly()));
 
         builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());

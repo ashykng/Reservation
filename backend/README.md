@@ -33,6 +33,29 @@ dotnet run --project ./src/AppHost
 
 The Aspire dashboard will open automatically, showing the application URLs and logs.
 
+## Booking API
+
+The public booking flow exposes the earliest available slot, creates a confirmed booking, and allows customers to cancel with their booking code and phone number.
+
+```http
+POST /api/bookings/availability
+```
+
+```json
+{
+  "salonId": "00000000-0000-0000-0000-000000000001",
+  "services": [
+    { "serviceId": "00000000-0000-0000-0000-000000000002", "staffMembershipId": null }
+  ]
+}
+```
+
+Omit `staffMembershipId` or set it to `null` to let the scheduler choose eligible staff. Multiple services are scheduled sequentially in the order provided. Availability accounts for salon and staff working hours, staff time off, salon closures, service buffers, and confirmed bookings with active deposit deadlines.
+
+Create a booking with `POST /api/bookings` using the availability request plus `customerName`, `customerPhone`, optional `customerEmail`, and optional `customerNote`. The response includes the booking code, selected staff/services, UTC start and estimated end, total price, deposit amount, and payment deadline. Cancel with `POST /api/bookings/{bookingId}/cancel`, providing `salonId`, `bookingCode`, `customerPhone`, and an optional `reason` in the request body.
+
+An authenticated salon member can record a manually confirmed deposit through `POST /api/bookings/{bookingId}/payments`; this route does not call a payment gateway. The server records the payment time and returns its receipt. Read the full payment history with `GET /api/bookings/{bookingId}/payments?salonId={salonId}`. Both routes require a bearer token, and the request's idempotency key prevents duplicate receipt entries.
+
 ## Code Styles & Formatting
 
 The template includes [EditorConfig](https://editorconfig.org/) support to help maintain consistent coding styles for multiple developers working on the same project across various editors and IDEs. The **.editorconfig** file defines the coding styles applicable to this solution.
@@ -84,3 +107,23 @@ Key design decisions are documented as [Architecture Decision Records](docs/deci
 
 ## Help
 To learn more about the template go to the [project website](https://cleanarchitecture.jasontaylor.dev). Here you can find additional guidance, request new features, report a bug, and discuss the template with other users.
+
+## Salon Setup and Staff Onboarding
+
+Register and sign in through the Identity API before using salon management routes:
+
+- `POST /api/identity/register` creates an account.
+- `POST /api/identity/login` returns a bearer token; send it as `Authorization: Bearer <token>`.
+- `POST /api/salons` creates a salon and makes the signed-in user its owner. Include the salon timezone, currency, booking/deposit settings, and weekly business hours.
+- `GET` and `PUT /api/salons/{salonId}` retrieve or update salon details and booking settings. These routes require an active manager membership.
+- `POST /api/salons/{salonId}/staff` adds a previously registered account by email, with a job title, optional management permission, staff profile, and initial working hours.
+- `POST /api/salons/{salonId}/services` creates a salon service and its duration, price, buffers, and eligible staff assignments.
+- `GET /api/salons/{salonId}/services` lists active service options for active salon members.
+- `PUT /api/salons/{salonId}/staff/me/schedule` lets an authenticated staff member maintain their own working hours and service-specific duration/price. Inactive service assignments remain stored to preserve booking history.
+- `GET /api/salons/{salonId}/bookings?from={utc}&to={utc}&staffMembershipId={id}` lists confirmed appointments in a UTC range of up to 31 days. Managers can optionally filter by staff; staff can only view their own appointments.
+- Managers can update/deactivate a staff member with `PUT /api/salons/{salonId}/staff/{staffMembershipId}` and update/deactivate a service with `PUT /api/salons/{salonId}/services/{serviceId}`. Historical booking snapshots are retained.
+- Managers list, add, and remove salon closures with `GET`/`POST /api/salons/{salonId}/closures` and `DELETE /api/salons/{salonId}/closures/{closureId}`. Add closures with UTC `startsAt`, `endsAt`, and optional `reason`.
+- Staff can view and manage their own time off; managers can manage any staff member's time off through `GET`/`POST /api/salons/{salonId}/staff/{staffMembershipId}/time-off` and `DELETE /api/salons/{salonId}/staff/{staffMembershipId}/time-off/{timeOffId}`. A closure or time-off range that overlaps an existing confirmed appointment is rejected.
+- `POST /api/bookings/{bookingId}/payments` lets an authenticated salon member record a manually confirmed payment; `GET /api/bookings/{bookingId}/payments?salonId={salonId}` returns the payment history and receipts. These routes do not call a payment gateway.
+
+Salon setup routes require a bearer token. Staff must register an Identity account before a manager can add them to a salon.

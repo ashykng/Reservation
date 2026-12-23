@@ -19,6 +19,9 @@ public partial class User
     [StringLength(254)]
     public string? email { get; set; }
 
+    [StringLength(450)]
+    public string? identity_user_id { get; set; }
+
     public string? password_hash { get; set; }
 
     public bool is_active { get; set; }

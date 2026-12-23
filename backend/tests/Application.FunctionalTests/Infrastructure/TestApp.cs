@@ -35,6 +35,13 @@ public static class TestApp
 
     public static List<string>? GetRoles() => _roles;
 
+    public static void SetCurrentUser(string userId, params string[] roles)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        _userId = userId;
+        _roles = [..roles];
+    }
+
     public static async Task<string> RunAsDefaultUserAsync()
     {
         return await RunAsUserAsync("test@local", "Testing1234!", []);
@@ -119,5 +126,22 @@ public static class TestApp
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         return await context.Set<TEntity>().CountAsync();
+    }
+
+    public static async Task<TResult> QueryAsync<TResult>(Func<ApplicationDbContext, Task<TResult>> query)
+    {
+        using var scope = FunctionalTestSetup.ScopeFactory.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        return await query(context);
+    }
+
+    public static async Task ExecuteDbContextAsync(Func<ApplicationDbContext, Task> action)
+    {
+        using var scope = FunctionalTestSetup.ScopeFactory.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        await action(context);
+        await context.SaveChangesAsync();
     }
 }

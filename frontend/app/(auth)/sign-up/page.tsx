@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Loader } from 'lucide-react';
+import { Flower2, Loader } from 'lucide-react';
 
 import { Button } from '../../_components/ui/button';
 import {
@@ -31,7 +31,7 @@ export default function SignUp() {
     const confirmPassword = formData.get('confirm_password')!.toString();
 
     if (password !== confirmPassword) {
-      setError('Passwords must match');
+      setError('گذرواژه‌ها با یکدیگر مطابقت ندارند.');
       return;
     }
 
@@ -44,57 +44,29 @@ export default function SignUp() {
   };
 
   return (
-    <Card className="w-full max-w-lg">
-      <CardHeader>
-        <CardTitle>Sign up</CardTitle>
-        <CardDescription>
-          Enter your information to create an account
-        </CardDescription>
-      </CardHeader>
-      <Separator />
-      <CardContent className="flex flex-col p-6 gap-4">
-        <form onSubmit={handleSubmit}>
-          <div className="grid gap-4">
-            {error && <p className="text-destructive">{error}</p>}
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="you@example.com"
-                required
-              />
+    <main className="grid min-h-screen place-items-center bg-[#faf7f8] px-4 py-10" dir="rtl">
+      <Card className="w-full max-w-md overflow-hidden rounded-[2rem] border-rose-100 shadow-xl shadow-rose-950/5">
+        <CardHeader className="items-center px-8 pt-9 text-center">
+          <div className="mb-3 grid size-14 place-items-center rounded-2xl bg-[#8d4b68] text-white"><Flower2 size={26} /></div>
+          <CardTitle className="text-2xl">ساخت حساب کاربری</CardTitle>
+          <CardDescription className="leading-7">برای مدیریت نوبت‌های سالن، حساب خود را بسازید</CardDescription>
+        </CardHeader>
+        <Separator />
+        <CardContent className="p-8">
+          <form onSubmit={handleSubmit}>
+            <div className="grid gap-5">
+              {error && <p className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700" role="alert">{error}</p>}
+              <div className="grid gap-2"><Label htmlFor="email">ایمیل</Label><Input className="text-left" dir="ltr" id="email" name="email" type="email" placeholder="you@example.com" required /></div>
+              <div className="grid gap-2"><Label htmlFor="password">گذرواژه</Label><Input className="text-left" dir="ltr" id="password" type="password" name="password" required /></div>
+              <div className="grid gap-2"><Label htmlFor="confirm-password">تکرار گذرواژه</Label><Input className="text-left" dir="ltr" id="confirm-password" name="confirm_password" type="password" required /></div>
+              <Button type="submit" disabled={loading} className="w-full rounded-xl bg-[#8d4b68] hover:bg-[#753b55]">
+                {loading ? <Loader className="animate-spin" /> : 'ایجاد حساب'}
+              </Button>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" name="password" required />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="confirm-password">Confirm Password</Label>
-              <Input
-                id="confirm-password"
-                name="confirm_password"
-                type="password"
-                required
-              />
-            </div>
-            <Button type="submit" disabled={loading} className="w-full">
-              {loading ? (
-                <Loader className="animate-spin" />
-              ) : (
-                'Create an account'
-              )}
-            </Button>
-          </div>
-          <div className="mt-4 text-center text-sm">
-            Already have an account?{' '}
-            <Link href="/sign-in" className="underline">
-              Sign in
-            </Link>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+            <div className="mt-6 text-center text-sm text-slate-500">قبلاً ثبت‌نام کرده‌اید؟{' '}<Link href="/sign-in" className="font-semibold text-[#8d4b68] underline-offset-4 hover:underline">وارد شوید</Link></div>
+          </form>
+        </CardContent>
+      </Card>
+    </main>
   );
 }

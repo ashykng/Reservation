@@ -4,41 +4,43 @@ namespace backend.Application.Common.Interfaces;
 
 public interface IApplicationDbContext
 {
-     DbSet<Booking> bookings { get; }
+    Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade Database { get; }
 
-     DbSet<BookingItem> booking_items { get; }
+    DbSet<Booking> bookings { get; }
 
-     DbSet<Payment> payments { get; }
+    DbSet<BookingItem> booking_items { get; }
 
-     DbSet<Salon> salons { get; }
+    DbSet<Payment> payments { get; }
 
-     DbSet<SalonBookingSetting> salon_booking_settings { get; }
+    DbSet<Salon> salons { get; }
 
-     DbSet<SalonBusinessHour> salon_business_hours { get; }
+    DbSet<SalonBookingSetting> salon_booking_settings { get; }
 
-     DbSet<SalonClosure> salon_closures { get; }
+    DbSet<SalonBusinessHour> salon_business_hours { get; }
 
-     DbSet<SalonCustomer> salon_customers { get; }
+    DbSet<SalonClosure> salon_closures { get; }
 
-     DbSet<SalonMembership> salon_memberships { get; }
+    DbSet<SalonCustomer> salon_customers { get; }
 
-     DbSet<SalonPosition> salon_positions { get; }
+    DbSet<SalonMembership> salon_memberships { get; }
 
-     DbSet<Service> services { get; }
+    DbSet<SalonPosition> salon_positions { get; }
 
-     DbSet<ServiceCategory> service_categories { get; }
+    DbSet<Service> services { get; }
 
-     DbSet<StaffProfile> staff_profiles { get; }
+    DbSet<ServiceCategory> service_categories { get; }
 
-     DbSet<StaffService> staff_services { get; }
+    DbSet<StaffProfile> staff_profiles { get; }
 
-     DbSet<StaffTimeOff> staff_time_offs { get; }
+    DbSet<StaffService> staff_services { get; }
 
-     DbSet<StaffWorkingHour> staff_working_hours { get; }
+    DbSet<StaffTimeOff> staff_time_offs { get; }
 
-     DbSet<User> users { get; }
+    DbSet<StaffWorkingHour> staff_working_hours { get; }
 
-     DbSet<VBookingSummary> v_booking_summaries { get; }
+    DbSet<User> users { get; }
+
+    DbSet<VBookingSummary> v_booking_summaries { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

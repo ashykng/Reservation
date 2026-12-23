@@ -207,6 +207,13 @@ namespace backend.Infrastructure.Entities
                         .HasMaxLength(24)
                         .HasColumnType("character varying(24)");
 
+                    b.Property<string>("status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("Confirmed");
+
                     b.Property<decimal>("total_price_amount")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
@@ -227,7 +234,12 @@ namespace backend.Infrastructure.Entities
                     b.HasIndex(new[] { "salon_id", "booking_code" }, "bookings_salon_id_booking_code_key")
                         .IsUnique();
 
-                    b.ToTable("bookings");
+                    b.HasIndex(new[] { "salon_id", "status", "hold_expires_at" }, "bookings_status_expiry_idx");
+
+                    b.ToTable("bookings", t =>
+                        {
+                            t.HasCheckConstraint("bookings_status_check", "status IN ('Confirmed', 'Cancelled', 'Expired')");
+                        });
                 });
 
             modelBuilder.Entity("backend.Domain.Entities.BookingItem", b =>
@@ -354,6 +366,9 @@ namespace backend.Infrastructure.Entities
 
                     b.HasIndex(new[] { "salon_id", "booking_id", "created_at" }, "payments_booking_created_idx")
                         .IsDescending(false, false, true);
+
+                    b.HasIndex(new[] { "salon_id", "idempotency_key" }, "payments_salon_idempotency_key")
+                        .IsUnique();
 
                     b.ToTable("payments");
                 });
@@ -615,6 +630,9 @@ namespace backend.Infrastructure.Entities
                     b.Property<Guid>("id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("can_manage")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime>("created_at")
                         .HasColumnType("timestamp with time zone");
@@ -894,6 +912,10 @@ namespace backend.Infrastructure.Entities
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)");
 
+                    b.Property<string>("identity_user_id")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
                     b.Property<bool>("is_active")
                         .HasColumnType("boolean");
 
@@ -908,6 +930,9 @@ namespace backend.Infrastructure.Entities
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("id");
+
+                    b.HasIndex("identity_user_id")
+                        .IsUnique();
 
                     b.HasIndex(new[] { "phone" }, "users_phone_key")
                         .IsUnique();

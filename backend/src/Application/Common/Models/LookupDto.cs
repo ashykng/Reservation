@@ -4,7 +4,7 @@ namespace backend.Application.Common.Models;
 
 public class LookupDto
 {
-    public int Id { get; init; }
+    public Guid Id { get; init; }
 
     public string? Title { get; init; }
 
@@ -12,8 +12,12 @@ public class LookupDto
     {
         public Mapping()
         {
-            // CreateMap<TodoList, LookupDto>();
-            // CreateMap<TodoItem, LookupDto>();
+            CreateMap<Service, LookupDto>()
+                .ForMember(dto => dto.Title, options => options.MapFrom(service => service.name));
+            CreateMap<ServiceCategory, LookupDto>()
+                .ForMember(dto => dto.Title, options => options.MapFrom(category => category.name));
+            CreateMap<SalonPosition, LookupDto>()
+                .ForMember(dto => dto.Title, options => options.MapFrom(position => position.name));
         }
     }
 }

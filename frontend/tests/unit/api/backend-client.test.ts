@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BackendApiError, getTodoLists, login, register } from "@/src/api/backend-client";
+import { BackendApiError, findBookingAvailability, getSalonSetup, login, register } from "@/src/api/backend-client";
 
 describe("backend API client", () => {
 	const fetchMock = vi.fn();
@@ -16,13 +16,13 @@ describe("backend API client", () => {
 		vi.unstubAllGlobals();
 	});
 
-	it("registers against the backend API and accepts an empty success response", async () => {
+	it("registers through the backend Identity API and accepts an empty success response", async () => {
 		fetchMock.mockResolvedValue(new Response(null, { status: 200 }));
 
 		await expect(register("person@example.com", "password")).resolves.toBeUndefined();
 
 		expect(fetchMock).toHaveBeenCalledWith(
-			"https://backend.example.test/api/Users/register",
+			"https://backend.example.test/api/identity/register",
 			expect.objectContaining({
 				method: "POST",
 				body: JSON.stringify({ email: "person@example.com", password: "password" }),
@@ -30,7 +30,7 @@ describe("backend API client", () => {
 		);
 	});
 
-	it("logs in and sends bearer credentials on protected API requests", async () => {
+	it("logs in and sends bearer credentials to protected salon endpoints", async () => {
 		fetchMock
 			.mockResolvedValueOnce(
 				new Response(
@@ -43,25 +43,36 @@ describe("backend API client", () => {
 					{ status: 200 },
 				),
 			)
-			.mockResolvedValueOnce(
-				new Response(JSON.stringify({ lists: [], priorityLevels: [], colours: [] }), {
-					status: 200,
-				}),
-			);
+			.mockResolvedValueOnce(new Response(JSON.stringify({ salon: { id: "salon-id" } }), { status: 200 }));
 
 		await expect(login("person@example.com", "password")).resolves.toMatchObject({
 			accessToken: "access-token",
 		});
-		await getTodoLists("access-token");
+		await getSalonSetup("access-token", "salon-id");
 
-		expect(fetchMock.mock.calls[1][0]).toBe("https://backend.example.test/api/TodoLists");
+		expect(fetchMock.mock.calls[0][0]).toBe("https://backend.example.test/api/identity/login?useCookies=false");
+		expect(fetchMock.mock.calls[1][0]).toBe("https://backend.example.test/api/salons/salon-id");
 		expect(fetchMock.mock.calls[1][1].headers.get("authorization")).toBe("Bearer access-token");
+	});
+
+	it("sends public availability requests using the booking contract", async () => {
+		fetchMock.mockResolvedValue(new Response(JSON.stringify({ startsAt: "2030-01-01T10:00:00Z" }), { status: 200 }));
+
+		await findBookingAvailability({ salonId: "salon-id", services: [{ serviceId: "service-id", staffMembershipId: "staff-id" }] });
+
+		expect(fetchMock).toHaveBeenCalledWith(
+			"https://backend.example.test/api/bookings/availability",
+			expect.objectContaining({
+				method: "POST",
+				body: JSON.stringify({ salonId: "salon-id", services: [{ serviceId: "service-id", staffMembershipId: "staff-id" }] }),
+			}),
+		);
 	});
 
 	it("surfaces backend HTTP errors with their status code", async () => {
 		fetchMock.mockResolvedValue(new Response("Unauthorized", { status: 401, statusText: "Unauthorized" }));
 
-		await expect(getTodoLists("expired-token")).rejects.toMatchObject({
+		await expect(getSalonSetup("expired-token", "salon-id")).rejects.toMatchObject({
 			name: "BackendApiError",
 			status: 401,
 		} satisfies Partial<BackendApiError>);

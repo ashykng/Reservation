@@ -1,4 +1,5 @@
 using backend.Infrastructure.Data;
+using backend.Infrastructure.Identity;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,15 +26,18 @@ else
 }
 
 app.UseHttpsRedirection();
-app.UseCors(static builder => 
+app.UseCors(static builder =>
     builder.AllowAnyMethod()
         .AllowAnyHeader()
         .AllowAnyOrigin());
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseFileServer();
 
 app.MapOpenApi();
 app.MapScalarApiReference();
+app.MapGroup("/api/identity").MapIdentityApi<ApplicationUser>();
 
 app.UseExceptionHandler(options => { });
 

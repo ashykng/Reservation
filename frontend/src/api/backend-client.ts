@@ -5,27 +5,128 @@ export type AccessTokenResponse = {
 	refreshToken: string;
 };
 
-export type TodoItem = {
-	id: number;
-	listId: number;
-	title: string | null;
-	done: boolean;
-	priority: number;
-	note: string | null;
+export type BusinessHour = { weekday: number; opensAt: string; closesAt: string };
+export type StaffWorkingHour = { weekday: number; startsAt: string; endsAt: string };
+export type StaffService = {
+	staffMembershipId: string;
+	durationMinutes: number;
+	priceAmount: number;
+	bufferBeforeMinutes: number;
+	bufferAfterMinutes: number;
+};
+export type StaffOffering = Omit<StaffService, "staffMembershipId"> & { serviceId: string };
+
+export type SalonStaff = {
+	membershipId: string;
+	userId: string;
+	fullName: string;
+	phone: string | null;
+	email: string | null;
+	position: string | null;
+	canManage: boolean;
+	publicName: string | null;
+	biography: string | null;
+	isBookable: boolean;
+	acceptsOnline: boolean;
+	isActive: boolean;
+	workingHours: StaffWorkingHour[];
 };
 
-export type TodoList = {
-	id: number;
-	title: string | null;
-	colour: string | null;
-	items: TodoItem[];
+export type SalonService = {
+	id: string;
+	categoryId: string | null;
+	categoryName: string | null;
+	name: string;
+	description: string | null;
+	defaultDurationMinutes: number;
+	defaultPriceAmount: number;
+	depositValue: number | null;
+	isActive: boolean;
+	staffServices: StaffService[];
 };
 
-export type TodosResponse = {
-	lists: TodoList[];
-	priorityLevels: { id: number; name: string }[];
-	colours: { code: string; name: string }[];
+export type SalonSetup = {
+	salon: {
+		id: string;
+		name: string;
+		slug: string;
+		phone: string | null;
+		email: string | null;
+		countryCode: string | null;
+		city: string | null;
+		address: string | null;
+		postalCode: string | null;
+		timezone: string;
+		isActive: boolean;
+	};
+	bookingSettings: {
+		currency: string;
+		allowOnlineBooking: boolean;
+		depositValue: number;
+		minAdvanceMinutes: number;
+		maxAdvanceDays: number;
+		cancellationCutoffMinutes: number;
+		allowCustomerCancellation: boolean;
+	};
+	businessHours: BusinessHour[];
+	staff: SalonStaff[];
+	services: SalonService[];
 };
+
+export type BookingServiceSelection = { serviceId: string; staffMembershipId?: string | null };
+export type ScheduledBookingItem = {
+	serviceId: string;
+	staffMembershipId: string;
+	serviceName: string;
+	startsAt: string;
+	endsAt: string;
+	durationMinutes: number;
+	priceAmount: number;
+	bufferBeforeMinutes: number;
+	bufferAfterMinutes: number;
+	depositAmountDue: number;
+};
+export type BookingAvailability = {
+	startsAt: string;
+	estimatedEndAt: string;
+	totalPrice: number;
+	depositAmountDue: number;
+	currency: string;
+	items: ScheduledBookingItem[];
+};
+export type BookingReceipt = BookingAvailability & {
+	id: string;
+	bookingCode: string;
+	status: string;
+	paymentDueAt: string | null;
+};
+export type SalonCalendarBooking = {
+	bookingId: string;
+	bookingCode: string;
+	status: string;
+	customerName: string;
+	customerPhone: string;
+	customerEmail: string | null;
+	customerNote: string | null;
+	internalNote: string | null;
+	startsAt: string;
+	estimatedEndAt: string;
+	totalPrice: number;
+	depositAmountDue: number;
+	amountPaid: number;
+	currency: string;
+	items: {
+		serviceId: string;
+		serviceName: string;
+		staffMembershipId: string;
+		staffName: string;
+		startsAt: string;
+		durationMinutes: number;
+		priceAmount: number;
+	}[];
+};
+export type SalonClosure = { id: string; startsAt: string; endsAt: string; reason: string | null };
+export type StaffTimeOff = SalonClosure & { staffMembershipId: string };
 
 export class BackendApiError extends Error {
 	constructor(
@@ -63,57 +164,131 @@ async function request<T>(path: string, options: RequestInit = {}, accessToken?:
 
 	if (!response.ok) {
 		const body = await response.text();
-		throw new BackendApiError(body || `Backend request failed (${response.status}).`, response.status);
+		let message = body || `درخواست به سرور با خطای ${response.status} روبه‌رو شد.`;
+		if (body) {
+			try {
+				const details = JSON.parse(body) as { detail?: string; title?: string; errors?: Record<string, string[]> };
+				message = details.detail ?? details.title ?? Object.values(details.errors ?? {}).flat().join(" ") ?? message;
+			} catch {
+				message = body;
+			}
+		}
+		throw new BackendApiError(message, response.status);
 	}
 
 	const body = await response.text();
 	return (body ? JSON.parse(body) : undefined) as T;
 }
 
+const json = (method: string, value: unknown): RequestInit => ({ method, body: JSON.stringify(value) });
+
 export function register(email: string, password: string) {
-	return request<void>("Users/register", {
-		method: "POST",
-		body: JSON.stringify({ email, password }),
-	});
+	return request<void>("identity/register", json("POST", { email, password }));
 }
 
 export function login(email: string, password: string) {
-	return request<AccessTokenResponse>("Users/login?useCookies=false", {
-		method: "POST",
-		body: JSON.stringify({ email, password }),
-	});
+	return request<AccessTokenResponse>("identity/login?useCookies=false", json("POST", { email, password }));
 }
 
 export function refreshAccessToken(refreshToken: string) {
-	return request<AccessTokenResponse>("Users/refresh", {
-		method: "POST",
-		body: JSON.stringify({ refreshToken }),
-	});
+	return request<AccessTokenResponse>("identity/refresh", json("POST", { refreshToken }));
 }
 
-export function getTodoLists(accessToken: string) {
-	return request<TodosResponse>("TodoLists", {}, accessToken);
+export function createSalon(accessToken: string, payload: Record<string, unknown>) {
+	return request<SalonSetup>("salons", json("POST", payload), accessToken);
 }
 
-export function createTodoList(accessToken: string, title: string) {
-	return request<number>("TodoLists", { method: "POST", body: JSON.stringify({ title }) }, accessToken);
+export function getSalonSetup(accessToken: string, salonId: string) {
+	return request<SalonSetup>(`salons/${salonId}`, {}, accessToken);
 }
 
-export function createTodoItem(accessToken: string, listId: number, title: string) {
-	return request<number>("TodoItems", { method: "POST", body: JSON.stringify({ listId, title }) }, accessToken);
+export function updateSalonSetup(accessToken: string, salonId: string, payload: Record<string, unknown>) {
+	return request<SalonSetup>(`salons/${salonId}`, json("PUT", payload), accessToken);
 }
 
-export function updateTodoItem(accessToken: string, item: TodoItem) {
-	return request<void>(
-		`TodoItems/${item.id}`,
-		{
-			method: "PUT",
-			body: JSON.stringify({ id: item.id, title: item.title, done: item.done }),
-		},
-		accessToken,
-	);
+export function getSalonCalendar(accessToken: string, salonId: string, from: string, to: string, staffMembershipId?: string) {
+	const query = new URLSearchParams({ from, to });
+	if (staffMembershipId) query.set("staffMembershipId", staffMembershipId);
+	return request<SalonCalendarBooking[]>(`salons/${salonId}/bookings?${query}`, {}, accessToken);
 }
 
-export function deleteTodoItem(accessToken: string, itemId: number) {
-	return request<void>(`TodoItems/${itemId}`, { method: "DELETE" }, accessToken);
+export function getServiceCatalog(accessToken: string, salonId: string) {
+	return request<Pick<SalonService, "id" | "categoryId" | "categoryName" | "name" | "description" | "defaultDurationMinutes" | "defaultPriceAmount" | "depositValue">[]>(`salons/${salonId}/services`, {}, accessToken);
+}
+
+export function createSalonService(accessToken: string, salonId: string, payload: Record<string, unknown>) {
+	return request<{ serviceId: string }>(`salons/${salonId}/services`, json("POST", payload), accessToken);
+}
+
+export function updateSalonService(accessToken: string, salonId: string, serviceId: string, payload: Record<string, unknown>) {
+	return request<void>(`salons/${salonId}/services/${serviceId}`, json("PUT", payload), accessToken);
+}
+
+export function addSalonStaff(accessToken: string, salonId: string, payload: Record<string, unknown>) {
+	return request<{ membershipId: string }>(`salons/${salonId}/staff`, json("POST", payload), accessToken);
+}
+
+export function updateSalonStaff(accessToken: string, salonId: string, staffMembershipId: string, payload: Record<string, unknown>) {
+	return request<void>(`salons/${salonId}/staff/${staffMembershipId}`, json("PUT", payload), accessToken);
+}
+
+export function setMySalonSchedule(accessToken: string, salonId: string, payload: Record<string, unknown>) {
+	return request<{ membershipId: string }>(`salons/${salonId}/staff/me/schedule`, json("PUT", payload), accessToken);
+}
+
+export function getSalonClosures(accessToken: string, salonId: string) {
+	return request<SalonClosure[]>(`salons/${salonId}/closures`, {}, accessToken);
+}
+
+export function createSalonClosure(accessToken: string, salonId: string, payload: { startsAt: string; endsAt: string; reason?: string }) {
+	return request<{ id: string }>(`salons/${salonId}/closures`, json("POST", payload), accessToken);
+}
+
+export function deleteSalonClosure(accessToken: string, salonId: string, closureId: string) {
+	return request<void>(`salons/${salonId}/closures/${closureId}`, { method: "DELETE" }, accessToken);
+}
+
+export function getStaffTimeOff(accessToken: string, salonId: string, staffMembershipId: string) {
+	return request<StaffTimeOff[]>(`salons/${salonId}/staff/${staffMembershipId}/time-off`, {}, accessToken);
+}
+
+export function createStaffTimeOff(accessToken: string, salonId: string, staffMembershipId: string, payload: { startsAt: string; endsAt: string; reason?: string }) {
+	return request<{ id: string }>(`salons/${salonId}/staff/${staffMembershipId}/time-off`, json("POST", payload), accessToken);
+}
+
+export function deleteStaffTimeOff(accessToken: string, salonId: string, staffMembershipId: string, timeOffId: string) {
+	return request<void>(`salons/${salonId}/staff/${staffMembershipId}/time-off/${timeOffId}`, { method: "DELETE" }, accessToken);
+}
+
+export function findBookingAvailability(payload: { salonId: string; services: BookingServiceSelection[] }) {
+	return request<BookingAvailability | null>("bookings/availability", json("POST", payload));
+}
+
+export function createBooking(payload: {
+	salonId: string;
+	customerName: string;
+	customerPhone: string;
+	customerEmail?: string | null;
+	services: BookingServiceSelection[];
+	customerNote?: string | null;
+}) {
+	return request<BookingReceipt>("bookings", json("POST", payload));
+}
+
+export function cancelBooking(bookingId: string, payload: { salonId: string; bookingCode: string; customerPhone: string; reason?: string | null }) {
+	return request<{ bookingId: string; status: string }>(`bookings/${bookingId}/cancel`, json("POST", payload));
+}
+
+export function registerBookingPayment(accessToken: string, bookingId: string, payload: {
+	salonId: string;
+	idempotencyKey: string;
+	amount: number;
+	currency: string;
+	reference?: string | null;
+}) {
+	return request<unknown>(`bookings/${bookingId}/payments`, json("POST", payload), accessToken);
+}
+
+export function getBookingPaymentHistory(accessToken: string, bookingId: string, salonId: string) {
+	return request<unknown>(`bookings/${bookingId}/payments?salonId=${encodeURIComponent(salonId)}`, {}, accessToken);
 }

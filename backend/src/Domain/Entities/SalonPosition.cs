@@ -15,6 +15,8 @@ public partial class SalonPosition
 
     public string? description { get; set; }
 
+    public bool can_manage { get; set; }
+
     public bool is_active { get; set; }
 
     public DateTime created_at { get; set; }

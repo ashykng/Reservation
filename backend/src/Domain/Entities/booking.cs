@@ -6,6 +6,7 @@ namespace backend.Domain.Entities;
 
 [Index("salon_id", "customer_id", "created_at", Name = "bookings_customer_created_idx", IsDescending = new[] { false, false, true })]
 [Index("salon_id", "booking_code", Name = "bookings_salon_id_booking_code_key", IsUnique = true)]
+[Index("salon_id", "status", "hold_expires_at", Name = "bookings_status_expiry_idx")]
 public partial class Booking
 {
     [Key]
@@ -17,6 +18,8 @@ public partial class Booking
 
     [StringLength(32)]
     public string booking_code { get; set; } = null!;
+
+    public BookingStatus status { get; set; }
 
     [StringLength(24)]
     public string source { get; set; } = null!;

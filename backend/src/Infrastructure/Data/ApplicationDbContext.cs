@@ -53,5 +53,17 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplica
         base.OnModelCreating(builder);
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         CompositeForeignKeyConfiguration.Configure(builder);
+        builder.Entity<Booking>()
+            .Property(booking => booking.status)
+            .HasConversion<string>()
+            .HasMaxLength(16)
+            .HasDefaultValue(BookingStatus.Confirmed);
+        builder.Entity<Booking>()
+            .ToTable(table => table.HasCheckConstraint(
+                "bookings_status_check",
+                "status IN ('Confirmed', 'Cancelled', 'Expired')"));
+        builder.Entity<User>()
+            .HasIndex(user => user.identity_user_id)
+            .IsUnique();
     }
 }

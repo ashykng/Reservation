@@ -13,7 +13,7 @@ public class WebApiFactory(string connectionString) : WebApplicationFactory<Prog
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder
-            .UseSetting($"ConnectionStrings:{Services.Database}", connectionString);
+            .UseSetting($"ConnectionStrings:{backend.Shared.Services.Database}", connectionString);
 
         builder.ConfigureTestServices(services =>
         {
