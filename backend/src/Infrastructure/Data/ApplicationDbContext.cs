@@ -11,9 +11,41 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplica
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
-    public DbSet<TodoList> TodoLists => Set<TodoList>();
+    public virtual DbSet<Booking> bookings { get; set; }
 
-    public DbSet<TodoItem> TodoItems => Set<TodoItem>();
+    public virtual DbSet<BookingItem> booking_items { get; set; }
+
+    public virtual DbSet<Payment> payments { get; set; }
+
+    public virtual DbSet<Salon> salons { get; set; }
+
+    public virtual DbSet<SalonBookingSetting> salon_booking_settings { get; set; }
+
+    public virtual DbSet<SalonBusinessHour> salon_business_hours { get; set; }
+
+    public virtual DbSet<SalonClosure> salon_closures { get; set; }
+
+    public virtual DbSet<SalonCustomer> salon_customers { get; set; }
+
+    public virtual DbSet<SalonMembership> salon_memberships { get; set; }
+
+    public virtual DbSet<SalonPosition> salon_positions { get; set; }
+
+    public virtual DbSet<Service> services { get; set; }
+
+    public virtual DbSet<ServiceCategory> service_categories { get; set; }
+
+    public virtual DbSet<StaffProfile> staff_profiles { get; set; }
+
+    public virtual DbSet<StaffService> staff_services { get; set; }
+
+    public virtual DbSet<StaffTimeOff> staff_time_offs { get; set; }
+
+    public virtual DbSet<StaffWorkingHour> staff_working_hours { get; set; }
+
+    public virtual DbSet<User> users { get; set; }
+
+    public virtual DbSet<VBookingSummary> v_booking_summaries { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

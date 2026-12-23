@@ -4,9 +4,41 @@ namespace backend.Application.Common.Interfaces;
 
 public interface IApplicationDbContext
 {
-    DbSet<TodoList> TodoLists { get; }
+     DbSet<Booking> bookings { get; }
 
-    DbSet<TodoItem> TodoItems { get; }
+     DbSet<BookingItem> booking_items { get; }
+
+     DbSet<Payment> payments { get; }
+
+     DbSet<Salon> salons { get; }
+
+     DbSet<SalonBookingSetting> salon_booking_settings { get; }
+
+     DbSet<SalonBusinessHour> salon_business_hours { get; }
+
+     DbSet<SalonClosure> salon_closures { get; }
+
+     DbSet<SalonCustomer> salon_customers { get; }
+
+     DbSet<SalonMembership> salon_memberships { get; }
+
+     DbSet<SalonPosition> salon_positions { get; }
+
+     DbSet<Service> services { get; }
+
+     DbSet<ServiceCategory> service_categories { get; }
+
+     DbSet<StaffProfile> staff_profiles { get; }
+
+     DbSet<StaffService> staff_services { get; }
+
+     DbSet<StaffTimeOff> staff_time_offs { get; }
+
+     DbSet<StaffWorkingHour> staff_working_hours { get; }
+
+     DbSet<User> users { get; }
+
+     DbSet<VBookingSummary> v_booking_summaries { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }
