@@ -14,14 +14,21 @@ import {
 	createStaffTimeOff,
 	deleteSalonClosure,
 	findBookingAvailability,
-	getSalonSetup,
+	getServiceCatalog,
+	getBookingPaymentHistory,
 	registerBookingPayment,
+	setMySalonSchedule,
+	getStaffTimeOff,
+	deleteStaffTimeOff,
 	updateSalonService,
 	updateSalonSetup,
 	updateSalonStaff,
 	type BookingServiceSelection,
 	type BookingAvailability,
 	type BookingReceipt,
+	type StaffOffering,
+	type StaffTimeOff,
+	type BookingPaymentHistory,
 } from "@/src/api/backend-client";
 
 type ActionResult = { error?: string; success?: string };
@@ -69,7 +76,7 @@ export async function connectSalonAction(formData: FormData): Promise<ActionResu
 	if (!salonId) return { error: "شناسهٔ سالن را وارد کنید." };
 
 	try {
-		await getSalonSetup(accessToken, salonId);
+		await getServiceCatalog(accessToken, salonId);
 		cookies().set(SALON_COOKIE, salonId, {
 			httpOnly: true,
 			secure: process.env.NODE_ENV === "production",
@@ -311,6 +318,145 @@ export async function createBookingAction(formData: FormData): Promise<CreateBoo
 		return { success: `رزرو با کد ${booking.bookingCode} ثبت شد.`, data: booking };
 	} catch (error) {
 		return { error: error instanceof Error ? error.message : "ثبت رزرو انجام نشد." };
+	}
+}
+
+export async function checkPublicBookingAvailabilityAction(formData: FormData): Promise<AvailabilityActionResult> {
+	const salonId = text(formData, "salonId");
+	const services = selectedBookingServices(formData);
+	if (!salonId) return { error: "شناسهٔ سالن معتبر نیست." };
+	if (!services.length || services.length > 8) return { error: "بین یک تا هشت خدمت انتخاب کنید." };
+	try {
+		return { data: await findBookingAvailability({ salonId, services }) };
+	} catch (error) {
+		return { error: error instanceof Error ? error.message : "بررسی زمان آزاد انجام نشد." };
+	}
+}
+
+export async function createPublicBookingAction(formData: FormData): Promise<CreateBookingActionResult> {
+	const salonId = text(formData, "salonId");
+	const services = selectedBookingServices(formData);
+	const customerName = text(formData, "customerName");
+	const customerPhone = text(formData, "customerPhone");
+	if (!salonId || !customerName || !customerPhone) return { error: "اطلاعات مشتری را کامل کنید." };
+	if (!services.length || services.length > 8) return { error: "بین یک تا هشت خدمت انتخاب کنید." };
+	try {
+		const receipt = await createBooking({
+			salonId,
+			customerName,
+			customerPhone,
+			customerEmail: optional(formData, "customerEmail"),
+			customerNote: optional(formData, "customerNote"),
+			services,
+		});
+		return { success: `رزرو با کد ${receipt.bookingCode} ثبت شد.`, data: receipt };
+	} catch (error) {
+		return { error: error instanceof Error ? error.message : "ثبت رزرو انجام نشد." };
+	}
+}
+
+export async function cancelPublicBookingAction(payload: { bookingId: string; salonId: string; bookingCode: string; customerPhone: string }) {
+	if (!payload.bookingId || !payload.salonId || !payload.bookingCode.trim() || !payload.customerPhone.trim()) {
+		return { error: "اطلاعات لازم برای لغو نوبت کامل نیست." };
+	}
+	try {
+		const result = await cancelBooking(payload.bookingId, {
+			salonId: payload.salonId,
+			bookingCode: payload.bookingCode.trim(),
+			customerPhone: payload.customerPhone.trim(),
+			reason: "لغو توسط مشتری",
+		});
+		return { success: result.status };
+	} catch (error) {
+		return { error: error instanceof Error ? error.message : "لغو نوبت انجام نشد." };
+	}
+}
+
+export async function saveMyScheduleAction(formData: FormData): Promise<ActionResult> {
+	const context = readSalonContext();
+	if ("error" in context) return context;
+	const workingHours = selectedDays(formData, "workingDays").map((weekday) => ({
+		weekday,
+		startsAt: timeOnly(text(formData, `startsAt:${weekday}`)),
+		endsAt: timeOnly(text(formData, `endsAt:${weekday}`)),
+	}));
+	if (workingHours.some((hour) => !hour.startsAt || !hour.endsAt || hour.startsAt >= hour.endsAt)) {
+		return { error: "برای هر روز انتخاب‌شده، ساعت شروع و پایان معتبر وارد کنید." };
+	}
+	const serviceIds = formData.getAll("offeredServiceIds").map(String).filter(Boolean);
+	const offerings: StaffOffering[] = serviceIds.map((serviceId) => {
+		const durationMinutes = Number(text(formData, `duration:${serviceId}`));
+		const priceAmount = Number(text(formData, `price:${serviceId}`));
+		return {
+			serviceId,
+			durationMinutes,
+			priceAmount,
+			bufferBeforeMinutes: Number(text(formData, `before:${serviceId}`) || 0),
+			bufferAfterMinutes: Number(text(formData, `after:${serviceId}`) || 0),
+		};
+	});
+	if (
+		offerings.some(
+			(offering, index) =>
+				!text(formData, `duration:${serviceIds[index]}`) ||
+				!text(formData, `price:${serviceIds[index]}`) ||
+				!Number.isInteger(offering.durationMinutes) ||
+				offering.durationMinutes < 1 ||
+				!Number.isFinite(offering.priceAmount) ||
+				offering.priceAmount < 0 ||
+				!Number.isInteger(offering.bufferBeforeMinutes) ||
+				offering.bufferBeforeMinutes < 0 ||
+				!Number.isInteger(offering.bufferAfterMinutes) ||
+				offering.bufferAfterMinutes < 0,
+		)
+	) {
+		return { error: "مدت و قیمت هر خدمت را به‌درستی وارد کنید." };
+	}
+	const isBookable = formData.get("isBookable") === "on";
+	if (isBookable && !offerings.length) return { error: "برای فعال بودن امکان رزرو، دست‌کم یک خدمت انتخاب کنید." };
+	try {
+		await setMySalonSchedule(context.accessToken, context.salonId, {
+			isBookable,
+			acceptsOnline: formData.get("acceptsOnline") === "on",
+			workingHours,
+			offerings,
+		});
+		revalidatePath("/");
+		return { success: "برنامهٔ کاری و خدمات شما ذخیره شد." };
+	} catch (error) {
+		return { error: error instanceof Error ? error.message : "ذخیرهٔ برنامه انجام نشد." };
+	}
+}
+
+export async function getStaffTimeOffAction(staffMembershipId: string): Promise<{ error?: string; data?: StaffTimeOff[] }> {
+	const context = readSalonContext();
+	if ("error" in context) return context;
+	try {
+		return { data: await getStaffTimeOff(context.accessToken, context.salonId, staffMembershipId) };
+	} catch (error) {
+		return { error: error instanceof Error ? error.message : "دریافت مرخصی‌ها انجام نشد." };
+	}
+}
+
+export async function deleteTimeOffAction(formData: FormData): Promise<ActionResult> {
+	const context = readSalonContext();
+	if ("error" in context) return context;
+	try {
+		await deleteStaffTimeOff(context.accessToken, context.salonId, text(formData, "staffMembershipId"), text(formData, "timeOffId"));
+		revalidatePath("/");
+		return { success: "مرخصی حذف شد." };
+	} catch (error) {
+		return { error: error instanceof Error ? error.message : "حذف مرخصی انجام نشد." };
+	}
+}
+
+export async function getBookingPaymentHistoryAction(bookingId: string): Promise<{ error?: string; data?: BookingPaymentHistory }> {
+	const context = readSalonContext();
+	if ("error" in context) return context;
+	try {
+		return { data: await getBookingPaymentHistory(context.accessToken, bookingId, context.salonId) };
+	} catch (error) {
+		return { error: error instanceof Error ? error.message : "دریافت سوابق پرداخت انجام نشد." };
 	}
 }
 

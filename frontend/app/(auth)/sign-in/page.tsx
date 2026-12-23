@@ -64,6 +64,9 @@ export default function SignIn() {
               حساب کاربری ندارید؟{' '}
               <Link href="/sign-up" className="font-semibold text-[#8d4b68] underline-offset-4 hover:underline">ثبت‌نام کنید</Link>
             </div>
+            <div className="mt-4 text-center text-sm">
+              <Link href="/salons" className="font-semibold text-[#8d4b68] underline-offset-4 hover:underline">مشاهدهٔ سالن‌ها و رزرو نوبت</Link>
+            </div>
           </form>
         </CardContent>
       </Card>

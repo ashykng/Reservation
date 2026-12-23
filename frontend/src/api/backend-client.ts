@@ -73,6 +73,20 @@ export type SalonSetup = {
 	services: SalonService[];
 };
 
+export type PublicSalon = Pick<SalonSetup["salon"], "id" | "name" | "slug" | "phone" | "countryCode" | "city" | "address" | "timezone"> & {
+	currency: string;
+};
+export type PublicSalonSearchResult = { page: number; pageSize: number; totalCount: number; salons: PublicSalon[] };
+export type PublicSalonServiceOption = { staffMembershipId: string; staffName: string; durationMinutes: number; priceAmount: number };
+export type PublicSalonService = Pick<SalonService, "id" | "categoryId" | "categoryName" | "name" | "description"> & {
+	staffOptions: PublicSalonServiceOption[];
+};
+export type PublicSalonCatalog = {
+	salon: PublicSalon;
+	bookingInfo: { minAdvanceMinutes: number; maxAdvanceDays: number; cancellationCutoffMinutes: number; allowCustomerCancellation: boolean };
+	services: PublicSalonService[];
+};
+
 export type BookingServiceSelection = { serviceId: string; staffMembershipId?: string | null };
 export type ScheduledBookingItem = {
 	serviceId: string;
@@ -127,6 +141,13 @@ export type SalonCalendarBooking = {
 };
 export type SalonClosure = { id: string; startsAt: string; endsAt: string; reason: string | null };
 export type StaffTimeOff = SalonClosure & { staffMembershipId: string };
+export type BookingPaymentHistory = {
+	bookingId: string;
+	depositAmountDue: number;
+	amountPaid: number;
+	currency: string;
+	payments: { paymentId: string; amount: number; currency: string; paidAt: string | null; method: string; reference: string | null }[];
+};
 
 export class BackendApiError extends Error {
 	constructor(
@@ -168,7 +189,13 @@ async function request<T>(path: string, options: RequestInit = {}, accessToken?:
 		if (body) {
 			try {
 				const details = JSON.parse(body) as { detail?: string; title?: string; errors?: Record<string, string[]> };
-				message = details.detail ?? details.title ?? Object.values(details.errors ?? {}).flat().join(" ") ?? message;
+				message =
+					details.detail ??
+					details.title ??
+					Object.values(details.errors ?? {})
+						.flat()
+						.join(" ") ??
+					message;
 			} catch {
 				message = body;
 			}
@@ -202,6 +229,19 @@ export function getSalonSetup(accessToken: string, salonId: string) {
 	return request<SalonSetup>(`salons/${salonId}`, {}, accessToken);
 }
 
+export function getPublicSalons(params: { searchTerm?: string; city?: string; page?: number; pageSize?: number } = {}) {
+	const query = new URLSearchParams();
+	if (params.searchTerm) query.set("searchTerm", params.searchTerm);
+	if (params.city) query.set("city", params.city);
+	query.set("page", String(params.page ?? 1));
+	query.set("pageSize", String(params.pageSize ?? 20));
+	return request<PublicSalonSearchResult>(`salons?${query.toString()}`);
+}
+
+export function getPublicSalonCatalog(salonId: string) {
+	return request<PublicSalonCatalog>(`salons/${salonId}/catalog`);
+}
+
 export function updateSalonSetup(accessToken: string, salonId: string, payload: Record<string, unknown>) {
 	return request<SalonSetup>(`salons/${salonId}`, json("PUT", payload), accessToken);
 }
@@ -213,7 +253,12 @@ export function getSalonCalendar(accessToken: string, salonId: string, from: str
 }
 
 export function getServiceCatalog(accessToken: string, salonId: string) {
-	return request<Pick<SalonService, "id" | "categoryId" | "categoryName" | "name" | "description" | "defaultDurationMinutes" | "defaultPriceAmount" | "depositValue">[]>(`salons/${salonId}/services`, {}, accessToken);
+	return request<
+		Pick<
+			SalonService,
+			"id" | "categoryId" | "categoryName" | "name" | "description" | "defaultDurationMinutes" | "defaultPriceAmount" | "depositValue"
+		>[]
+	>(`salons/${salonId}/services`, {}, accessToken);
 }
 
 export function createSalonService(accessToken: string, salonId: string, payload: Record<string, unknown>) {
@@ -252,7 +297,12 @@ export function getStaffTimeOff(accessToken: string, salonId: string, staffMembe
 	return request<StaffTimeOff[]>(`salons/${salonId}/staff/${staffMembershipId}/time-off`, {}, accessToken);
 }
 
-export function createStaffTimeOff(accessToken: string, salonId: string, staffMembershipId: string, payload: { startsAt: string; endsAt: string; reason?: string }) {
+export function createStaffTimeOff(
+	accessToken: string,
+	salonId: string,
+	staffMembershipId: string,
+	payload: { startsAt: string; endsAt: string; reason?: string },
+) {
 	return request<{ id: string }>(`salons/${salonId}/staff/${staffMembershipId}/time-off`, json("POST", payload), accessToken);
 }
 
@@ -261,7 +311,10 @@ export function deleteStaffTimeOff(accessToken: string, salonId: string, staffMe
 }
 
 export function findBookingAvailability(payload: { salonId: string; services: BookingServiceSelection[] }) {
-	return request<BookingAvailability | null>("bookings/availability", json("POST", payload));
+	return request<BookingAvailability>("bookings/availability", json("POST", payload)).catch((error: unknown) => {
+		if (error instanceof BackendApiError && error.status === 404) return null;
+		throw error;
+	});
 }
 
 export function createBooking(payload: {
@@ -279,16 +332,20 @@ export function cancelBooking(bookingId: string, payload: { salonId: string; boo
 	return request<{ bookingId: string; status: string }>(`bookings/${bookingId}/cancel`, json("POST", payload));
 }
 
-export function registerBookingPayment(accessToken: string, bookingId: string, payload: {
-	salonId: string;
-	idempotencyKey: string;
-	amount: number;
-	currency: string;
-	reference?: string | null;
-}) {
+export function registerBookingPayment(
+	accessToken: string,
+	bookingId: string,
+	payload: {
+		salonId: string;
+		idempotencyKey: string;
+		amount: number;
+		currency: string;
+		reference?: string | null;
+	},
+) {
 	return request<unknown>(`bookings/${bookingId}/payments`, json("POST", payload), accessToken);
 }
 
 export function getBookingPaymentHistory(accessToken: string, bookingId: string, salonId: string) {
-	return request<unknown>(`bookings/${bookingId}/payments?salonId=${encodeURIComponent(salonId)}`, {}, accessToken);
+	return request<BookingPaymentHistory>(`bookings/${bookingId}/payments?salonId=${encodeURIComponent(salonId)}`, {}, accessToken);
 }

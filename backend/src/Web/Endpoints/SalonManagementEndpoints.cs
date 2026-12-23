@@ -8,6 +8,8 @@ using backend.Application.Salons.Queries.GetSalonCalendar;
 using backend.Application.Salons.Queries.GetSalonClosures;
 using backend.Application.Salons.Queries.GetSalonSetup;
 using backend.Application.Salons.Queries.GetSalonServiceCatalog;
+using backend.Application.Salons.Queries.GetPublicSalonCatalog;
+using backend.Application.Salons.Queries.GetPublicSalons;
 using backend.Application.Salons.Queries.GetStaffTimeOff;
 
 namespace backend.Web.Endpoints;
@@ -19,6 +21,8 @@ public sealed class SalonManagementEndpoints : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.RequireAuthorization();
+        groupBuilder.MapGet(GetPublicSalons, "").AllowAnonymous();
+        groupBuilder.MapGet(GetPublicCatalog, "{salonId:guid}/catalog").AllowAnonymous();
         groupBuilder.MapPost(CreateSalon, "");
         groupBuilder.MapGet(GetSetup, "{salonId:guid}");
         groupBuilder.MapPut(Update, "{salonId:guid}");
@@ -102,6 +106,28 @@ public sealed class SalonManagementEndpoints : IEndpointGroup
     {
         var catalog = await sender.Send(new GetSalonServiceCatalogQuery(salonId), cancellationToken);
         return Results.Ok(catalog);
+    }
+
+    public static async Task<IResult> GetPublicSalons(
+        ISender sender,
+        CancellationToken cancellationToken,
+        string? searchTerm = null,
+        string? city = null,
+        int page = 1,
+        int pageSize = 20)
+    {
+        var salons = await sender.Send(
+            new GetPublicSalonsQuery(searchTerm, city, page, pageSize), cancellationToken);
+        return Results.Ok(salons);
+    }
+
+    public static async Task<IResult> GetPublicCatalog(
+        ISender sender,
+        Guid salonId,
+        CancellationToken cancellationToken)
+    {
+        var catalog = await sender.Send(new GetPublicSalonCatalogQuery(salonId), cancellationToken);
+        return catalog is null ? Results.NotFound() : Results.Ok(catalog);
     }
 
     public static async Task<IResult> GetCalendar(

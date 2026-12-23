@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BackendApiError, findBookingAvailability, getSalonSetup, login, register } from "@/src/api/backend-client";
+import {
+	BackendApiError,
+	findBookingAvailability,
+	getPublicSalonCatalog,
+	getPublicSalons,
+	getSalonSetup,
+	login,
+	register,
+} from "@/src/api/backend-client";
 
 describe("backend API client", () => {
 	const fetchMock = vi.fn();
@@ -67,6 +75,34 @@ describe("backend API client", () => {
 				body: JSON.stringify({ salonId: "salon-id", services: [{ serviceId: "service-id", staffMembershipId: "staff-id" }] }),
 			}),
 		);
+	});
+
+	it("searches the anonymous salon discovery endpoint with query filters", async () => {
+		fetchMock.mockResolvedValue(new Response(JSON.stringify({ page: 1, pageSize: 20, totalCount: 0, salons: [] }), { status: 200 }));
+
+		await getPublicSalons({ searchTerm: "مهتاب", city: "تهران", page: 2, pageSize: 12 });
+
+		expect(fetchMock.mock.calls[0][0]).toBe(
+			"https://backend.example.test/api/salons?searchTerm=%D9%85%D9%87%D8%AA%D8%A7%D8%A8&city=%D8%AA%D9%87%D8%B1%D8%A7%D9%86&page=2&pageSize=12",
+		);
+	});
+
+	it("loads a public salon catalog without bearer credentials", async () => {
+		fetchMock.mockResolvedValue(new Response(JSON.stringify({ salon: { id: "salon-id" }, services: [] }), { status: 200 }));
+
+		await getPublicSalonCatalog("salon-id");
+
+		expect(fetchMock).toHaveBeenCalledWith(
+			"https://backend.example.test/api/salons/salon-id/catalog",
+			expect.objectContaining({ cache: "no-store" }),
+		);
+		expect(fetchMock.mock.calls[0][1].headers.get("authorization")).toBeNull();
+	});
+
+	it("treats a 404 availability response as no available slot", async () => {
+		fetchMock.mockResolvedValue(new Response("", { status: 404 }));
+
+		await expect(findBookingAvailability({ salonId: "salon-id", services: [{ serviceId: "service-id" }] })).resolves.toBeNull();
 	});
 
 	it("surfaces backend HTTP errors with their status code", async () => {

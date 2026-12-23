@@ -5,8 +5,10 @@ import { refreshAccessToken } from "@/src/api/backend-client";
 
 export async function middleware(request: NextRequest) {
 	const isAuthPath = request.nextUrl.pathname === "/sign-in" || request.nextUrl.pathname === "/sign-up";
+	const isPublicPath =
+		request.nextUrl.pathname === "/" || request.nextUrl.pathname === "/salons" || request.nextUrl.pathname.startsWith("/salons/");
 
-	if (!isAuthPath) {
+	if (!isAuthPath && !isPublicPath) {
 		const accessToken = request.cookies.get(SESSION_COOKIE)?.value;
 		if (accessToken) return NextResponse.next();
 

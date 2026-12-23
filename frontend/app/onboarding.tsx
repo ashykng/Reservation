@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Flower2, KeyRound, Sparkles } from "lucide-react";
 
 import { createSalonAction, connectSalonAction } from "@/app/actions";
@@ -86,6 +87,9 @@ export function SalonOnboarding() {
 								<button className="primary-button w-full" type="submit">اتصال و ادامه</button>
 							</ActionForm>
 						)}
+						<div className="mt-6 border-t border-slate-100 pt-4 text-center text-sm text-slate-500">
+							همکار سالن هستید؟ <Link className="font-semibold text-[#8d4b68] hover:underline" href="/my-schedule">تنظیم برنامهٔ شخصی</Link>
+						</div>
 					</section>
 				</div>
 			</div>

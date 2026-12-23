@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
 	CalendarDays,
 	ChevronLeft,
@@ -22,6 +23,7 @@ import {
 	deleteClosureAction,
 	createSalonServiceAction,
 	createTimeOffAction,
+	deleteTimeOffAction,
 	registerPaymentAction,
 	updateSalonAction,
 	updateSalonServiceAction,
@@ -29,13 +31,15 @@ import {
 } from "@/app/actions";
 import { ActionForm } from "@/app/_components/action-form";
 import { BookingComposer } from "@/app/_components/booking-composer";
+import { PaymentHistory } from "@/app/_components/payment-history";
 import { signOut } from "@/app/(auth)/actions";
-import type { BusinessHour, SalonCalendarBooking, SalonClosure, SalonService, SalonSetup, SalonStaff } from "@/src/api/backend-client";
+import type { BusinessHour, SalonCalendarBooking, SalonClosure, SalonService, SalonSetup, SalonStaff, StaffTimeOff } from "@/src/api/backend-client";
 
 type DashboardProps = {
 	setup: SalonSetup;
 	appointments: SalonCalendarBooking[];
 	closures: SalonClosure[];
+	timeOff: StaffTimeOff[];
 };
 
 const navigation = [
@@ -49,7 +53,7 @@ const navigation = [
 
 type SectionId = (typeof navigation)[number]["id"];
 
-export function SalonDashboard({ setup, appointments, closures }: DashboardProps) {
+export function SalonDashboard({ setup, appointments, closures, timeOff }: DashboardProps) {
 	const [section, setSection] = useState<SectionId>("overview");
 	const activeAppointments = appointments.filter((appointment) => appointment.status.toLowerCase() === "confirmed");
 	const upcoming = activeAppointments.filter((appointment) => new Date(appointment.startsAt).getTime() >= Date.now());
@@ -85,6 +89,7 @@ export function SalonDashboard({ setup, appointments, closures }: DashboardProps
 						</div>
 						<div className="flex items-center gap-3">
 							<span className="hidden rounded-full bg-white px-4 py-2 text-sm text-slate-600 shadow-sm sm:inline-flex">{setup.salon.name}</span>
+							<Link className="hidden rounded-xl border border-rose-100 bg-white px-3 py-2.5 text-sm text-[#8d4b68] hover:bg-rose-50 sm:inline-flex" href="/my-schedule">برنامهٔ من</Link>
 							<form action={signOut}><button className="flex items-center gap-2 rounded-xl border border-rose-100 bg-white px-3 py-2.5 text-sm text-slate-600 hover:bg-rose-50" type="submit"><LogOut size={16} /><span className="hidden sm:inline">خروج</span></button></form>
 						</div>
 					</header>
@@ -96,7 +101,7 @@ export function SalonDashboard({ setup, appointments, closures }: DashboardProps
 					{section === "appointments" && <Appointments setup={setup} appointments={appointments} />}
 					{section === "services" && <Services setup={setup} />}
 					{section === "team" && <Team setup={setup} />}
-					{section === "schedule" && <Schedule setup={setup} closures={closures} />}
+					{section === "schedule" && <Schedule setup={setup} closures={closures} timeOff={timeOff} />}
 					{section === "settings" && <Settings setup={setup} />}
 				</main>
 			</div>
@@ -201,11 +206,13 @@ function Team({ setup }: { setup: SalonSetup }) {
 	</div>;
 }
 
-function Schedule({ setup, closures }: { setup: SalonSetup; closures: SalonClosure[] }) {
+function Schedule({ setup, closures, timeOff }: { setup: SalonSetup; closures: SalonClosure[]; timeOff: StaffTimeOff[] }) {
 	return <div className="grid gap-6 xl:grid-cols-[1fr_.85fr]">
 		<section className="panel-card"><div className="mb-5"><h2 className="section-title">روزهای تعطیل سالن</h2><p className="mt-1 text-sm text-slate-500">تعطیلی‌هایی که روی زمان‌بندی رزرو اثر می‌گذارند</p></div>{closures.length ? <div className="space-y-3">{closures.map((closure) => <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-50 p-4" key={closure.id}><div><p className="font-semibold">{formatDate(closure.startsAt, setup.salon.timezone)}</p><p className="mt-1 text-sm text-slate-500">{formatTime(closure.startsAt, setup.salon.timezone)} تا {formatTime(closure.endsAt, setup.salon.timezone)}{closure.reason ? ` · ${closure.reason}` : ""}</p></div><ActionForm action={deleteClosureAction}><input name="closureId" type="hidden" value={closure.id} /><button className="danger-button" type="submit">حذف تعطیلی</button></ActionForm></div>)}</div> : <EmptyState title="تعطیلی ثبت نشده" text="در صورت نیاز، برای بستن بازه‌ای از تقویم تعطیلی اضافه کنید." />}</section>
 		<section className="space-y-6"><div className="panel-card"><h2 className="section-title">ثبت تعطیلی سالن</h2><p className="mb-5 mt-1 text-sm leading-6 text-slate-500">بازهٔ زمانی را به وقت محلی مرورگر وارد کنید؛ در سرور به UTC تبدیل می‌شود. اگر با نوبت تأییدشده تداخل داشته باشد، بک‌اند آن را نمی‌پذیرد.</p><ActionForm action={createClosureAction} resetOnSuccess className="space-y-4"><Field label="شروع"><input className="field text-left" dir="ltr" name="startsAt" required type="datetime-local" /></Field><Field label="پایان"><input className="field text-left" dir="ltr" name="endsAt" required type="datetime-local" /></Field><Field label="دلیل"><input className="field" name="reason" /></Field><button className="primary-button w-full" type="submit">ثبت تعطیلی</button></ActionForm></div>
-			<div className="panel-card"><h2 className="section-title">مرخصی پرسنل</h2><p className="mb-5 mt-1 text-sm text-slate-500">برای همکار، بازهٔ عدم حضور ثبت کنید.</p>{setup.staff.length ? <ActionForm action={createTimeOffAction} resetOnSuccess className="space-y-4"><Field label="انتخاب همکار"><select className="field" name="staffMembershipId" required>{setup.staff.map((staff) => <option key={staff.membershipId} value={staff.membershipId}>{staff.publicName || staff.fullName}</option>)}</select></Field><Field label="شروع"><input className="field text-left" dir="ltr" name="startsAt" required type="datetime-local" /></Field><Field label="پایان"><input className="field text-left" dir="ltr" name="endsAt" required type="datetime-local" /></Field><Field label="دلیل"><input className="field" name="reason" /></Field><button className="secondary-button w-full" type="submit">ثبت مرخصی</button></ActionForm> : <EmptyState title="همکاری ثبت نشده" text="برای ثبت مرخصی، ابتدا عضو تیم اضافه کنید." />}</div></section>
+			<div className="panel-card"><h2 className="section-title">مرخصی پرسنل</h2><p className="mb-5 mt-1 text-sm text-slate-500">برای همکار، بازهٔ عدم حضور ثبت کنید.</p>{setup.staff.length ? <ActionForm action={createTimeOffAction} resetOnSuccess className="space-y-4"><Field label="انتخاب همکار"><select className="field" name="staffMembershipId" required>{setup.staff.map((staff) => <option key={staff.membershipId} value={staff.membershipId}>{staff.publicName || staff.fullName}</option>)}</select></Field><Field label="شروع"><input className="field text-left" dir="ltr" name="startsAt" required type="datetime-local" /></Field><Field label="پایان"><input className="field text-left" dir="ltr" name="endsAt" required type="datetime-local" /></Field><Field label="دلیل"><input className="field" name="reason" /></Field><button className="secondary-button w-full" type="submit">ثبت مرخصی</button></ActionForm> : <EmptyState title="همکاری ثبت نشده" text="برای ثبت مرخصی، ابتدا عضو تیم اضافه کنید." />}</div>
+			<div className="panel-card"><h2 className="section-title">مرخصی‌های ثبت‌شده</h2><p className="mb-4 mt-1 text-sm text-slate-500">مرخصی‌هایی که هنوز روی برنامهٔ آینده اثر می‌گذارند.</p>{timeOff.length ? <div className="space-y-3">{timeOff.map((item) => { const staff = setup.staff.find((member) => member.membershipId === item.staffMembershipId); return <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3" key={item.id}><div><p className="font-semibold">{staff?.publicName || staff?.fullName || "همکار سالن"}</p><p className="mt-1 text-xs text-slate-500">{formatDate(item.startsAt, setup.salon.timezone)} · {formatTime(item.startsAt, setup.salon.timezone)} تا {formatTime(item.endsAt, setup.salon.timezone)}{item.reason ? ` · ${item.reason}` : ""}</p></div><ActionForm action={deleteTimeOffAction}><input name="staffMembershipId" type="hidden" value={item.staffMembershipId} /><input name="timeOffId" type="hidden" value={item.id} /><button className="danger-button" type="submit">حذف</button></ActionForm></div>; })}</div> : <EmptyState title="مرخصی فعالی ثبت نشده" text="مرخصی‌های پرسنل را از فرم بالا اضافه کنید." />}</div>
+		</section>
 	</div>;
 }
 
@@ -236,6 +243,7 @@ function AppointmentCard({ appointment, currency, timezone }: { appointment: Sal
 			{remaining > 0 && appointment.status.toLowerCase() === "confirmed" && <ActionForm action={registerPaymentAction} className="flex flex-wrap items-end gap-2"><input name="bookingId" type="hidden" value={appointment.bookingId} /><input name="currency" type="hidden" value={appointment.currency} /><Field label="ثبت بیعانه"><input className="field w-44 text-left" defaultValue={remaining} dir="ltr" min="0.01" name="amount" step="0.01" type="number" /></Field><Field label="شماره پیگیری"><input className="field w-44" name="reference" /></Field><button className="secondary-button inline-flex items-center gap-2" type="submit"><CreditCard size={16} />ثبت پرداخت</button></ActionForm>}
 			{appointment.status.toLowerCase() === "confirmed" && <ActionForm action={cancelBookingAction} className="inline-flex items-end"><input name="bookingId" type="hidden" value={appointment.bookingId} /><input name="bookingCode" type="hidden" value={appointment.bookingCode} /><input name="customerPhone" type="hidden" value={appointment.customerPhone} /><button className="danger-button" type="submit">لغو نوبت</button></ActionForm>}
 		</div>
+		<div className="mt-3 border-t border-slate-100 pt-3"><PaymentHistory bookingId={appointment.bookingId} currency={currency} /></div>
 	</article>;
 }
 

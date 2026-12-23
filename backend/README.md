@@ -37,6 +37,15 @@ The Aspire dashboard will open automatically, showing the application URLs and l
 
 The public booking flow exposes the earliest available slot, creates a confirmed booking, and allows customers to cancel with their booking code and phone number.
 
+Customers can discover salons and their online-bookable services without signing in:
+
+```http
+GET /api/salons?searchTerm={text}&city={city}&page=1&pageSize=20
+GET /api/salons/{salonId}/catalog
+```
+
+The salon list includes active salons that accept online bookings and have at least one active service/staff offer. The public catalog returns each service with its eligible staff options, durations, and prices. Use the returned service and optional staff IDs with the availability endpoint to get the current earliest appointment, exact total, and deposit before creating the booking. Booking and availability requests do not require a customer account.
+
 ```http
 POST /api/bookings/availability
 ```
@@ -116,6 +125,7 @@ Register and sign in through the Identity API before using salon management rout
 - `POST /api/identity/login` returns a bearer token; send it as `Authorization: Bearer <token>`.
 - `POST /api/salons` creates a salon and makes the signed-in user its owner. Include the salon timezone, currency, booking/deposit settings, and weekly business hours.
 - `GET` and `PUT /api/salons/{salonId}` retrieve or update salon details and booking settings. These routes require an active manager membership.
+- `GET /api/salons` and `GET /api/salons/{salonId}/catalog` are public customer discovery routes; management routes remain authenticated.
 - `POST /api/salons/{salonId}/staff` adds a previously registered account by email, with a job title, optional management permission, staff profile, and initial working hours.
 - `POST /api/salons/{salonId}/services` creates a salon service and its duration, price, buffers, and eligible staff assignments.
 - `GET /api/salons/{salonId}/services` lists active service options for active salon members.

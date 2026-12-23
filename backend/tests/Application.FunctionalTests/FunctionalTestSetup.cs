@@ -7,6 +7,7 @@ public class FunctionalTestSetup
 {
     internal static IServiceScopeFactory ScopeFactory { get; private set; } = null!;
     internal static DatabaseResetter? DbResetter { get; private set; }
+    internal static HttpClient CreateClient() => _factory!.CreateClient();
 
     private static WebApiFactory? _factory;
     private static DistributedApplication? _app;
