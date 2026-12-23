@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Domain.Entities;
 
-[Index("salon_id", "id", Name = "salon_customers_salon_id_id_key", IsUnique = true)]
 [Index("salon_id", "phone", Name = "salon_customers_salon_id_phone_key", IsUnique = true)]
 public partial class SalonCustomer
 {

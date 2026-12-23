@@ -1,10 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.EntityFrameworkCore;
 
 namespace backend.Domain.Entities;
 
-[Index("salon_id", "membership_id", Name = "staff_profiles_salon_id_membership_id_key", IsUnique = true)]
 public partial class StaffProfile
 {
     [Key]

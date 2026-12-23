@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using backend.Application.Common.Interfaces;
 using backend.Domain.Entities;
+using backend.Infrastructure.Data.Configurations;
 using backend.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -51,5 +52,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplica
     {
         base.OnModelCreating(builder);
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+        CompositeForeignKeyConfiguration.Configure(builder);
     }
 }

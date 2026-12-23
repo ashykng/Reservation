@@ -1,4 +1,5 @@
 using backend.Application.Common.Interfaces;
+using backend.Shared;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -12,7 +13,7 @@ public class WebApiFactory(string connectionString) : WebApplicationFactory<Prog
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder
-            .UseSetting("ConnectionStrings:backendDb", connectionString);
+            .UseSetting($"ConnectionStrings:{Services.Database}", connectionString);
 
         builder.ConfigureTestServices(services =>
         {
