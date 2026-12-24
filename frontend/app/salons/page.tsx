@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowLeft, MapPin, Search, Sparkles } from "lucide-react";
 
-import { BackendApiError, getPublicSalons, type PublicSalonSearchResult } from "@/src/api/backend-client";
+import { ProvinceCityFields } from "@/app/_components/reference-fields";
+import { BackendApiError, createApiClient } from "@/src/api/api-client";
+import type { Province, PublicSalonSearchResult } from "@/src/api/types";
 
 type SalonSearchPageProps = {
 	searchParams: { searchTerm?: string; city?: string; page?: string };
@@ -13,8 +15,22 @@ export default async function SalonSearchPage({ searchParams }: SalonSearchPageP
 	const page = Math.max(1, Number(searchParams.page) || 1);
 	let result: PublicSalonSearchResult | undefined;
 	let error: string | undefined;
+	let provinces: Province[] = [];
 	try {
-		result = await getPublicSalons({ searchTerm, city, page, pageSize: 12 });
+		const [salons, provinceOptions] = await Promise.all([
+			(async () => {
+				const api = createApiClient();
+				await api.client.getPublicSalons(searchTerm, city, page, 12);
+				return api.getResponseBody<PublicSalonSearchResult>();
+			})(),
+			(async () => {
+				const api = createApiClient();
+				await api.client.getProvinces();
+				return api.getResponseBody<Province[]>();
+			})(),
+		]);
+		result = salons;
+		provinces = provinceOptions.filter((province) => province.isActive);
 	} catch (cause) {
 		error = cause instanceof BackendApiError ? cause.message : "ارتباط با فهرست سالن‌ها برقرار نشد.";
 	}
@@ -36,9 +52,9 @@ export default async function SalonSearchPage({ searchParams }: SalonSearchPageP
 					<div className="pointer-events-none absolute -left-12 -top-20 size-72 rounded-full border-[38px] border-white/10" />
 				</section>
 
-				<form action="/salons" className="panel-card mb-8 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+				<form action="/salons" className="panel-card mb-8 grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
 					<label className="grid gap-2 text-sm font-medium text-slate-700"><span>نام سالن</span><input className="field" defaultValue={searchTerm} name="searchTerm" placeholder="مثلاً سالن مهتاب" /></label>
-					<label className="grid gap-2 text-sm font-medium text-slate-700"><span>شهر</span><span className="relative"><MapPin className="absolute right-3 top-3 text-slate-400" size={17} /><input className="field pr-10" defaultValue={city} name="city" placeholder="تهران" /></span></label>
+					<ProvinceCityFields initialCity={city} provinces={provinces} />
 					<button className="primary-button inline-flex items-center justify-center gap-2" type="submit"><Search size={17} />جست‌وجو</button>
 				</form>
 

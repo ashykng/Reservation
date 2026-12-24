@@ -124,7 +124,7 @@ public sealed class BookingScheduleService(
             .Where(item => item.salon_id == salonId && staffIds.Contains(item.staff_membership_id) &&
                            item.is_blocking && item.busy_period.LowerBound < queryEnd &&
                            item.busy_period.UpperBound > queryStart &&
-                           item.booking.status == BookingStatus.Confirmed)
+                           item.booking.status_info.code == nameof(BookingStatus.Confirmed))
             .Include(item => item.booking)
             .ThenInclude(booking => booking.payments)
             .ToListAsync(cancellationToken);

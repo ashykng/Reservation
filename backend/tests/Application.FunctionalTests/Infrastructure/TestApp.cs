@@ -1,3 +1,4 @@
+using backend.Application.Common.Interfaces;
 using backend.Domain.Constants;
 using backend.Infrastructure.Data;
 using backend.Infrastructure.Identity;
@@ -91,6 +92,12 @@ public static class TestApp
         if (FunctionalTestSetup.DbResetter is not null)
         {
             await FunctionalTestSetup.DbResetter.ResetAsync();
+        }
+
+        using (var scope = FunctionalTestSetup.ScopeFactory.CreateScope())
+        {
+            var referenceDataCache = scope.ServiceProvider.GetRequiredService<IReferenceDataCache>();
+            await referenceDataCache.InvalidateAllAsync(CancellationToken.None);
         }
 
         _userId = null;

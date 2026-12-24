@@ -6,18 +6,10 @@ import { Flower2, KeyRound, Sparkles } from "lucide-react";
 
 import { createSalonAction, connectSalonAction } from "@/app/actions";
 import { ActionForm } from "@/app/_components/action-form";
+import { ProvinceCityFields } from "@/app/_components/reference-fields";
+import type { Province, WeekdayOption } from "@/src/api/types";
 
-const weekDays = [
-	{ value: 6, label: "شنبه" },
-	{ value: 0, label: "یکشنبه" },
-	{ value: 1, label: "دوشنبه" },
-	{ value: 2, label: "سه‌شنبه" },
-	{ value: 3, label: "چهارشنبه" },
-	{ value: 4, label: "پنجشنبه" },
-	{ value: 5, label: "جمعه" },
-];
-
-export function SalonOnboarding() {
+export function SalonOnboarding({ provinces, weekdays }: { provinces: Province[]; weekdays: WeekdayOption[] }) {
 	const [name, setName] = useState("");
 	const [slug, setSlug] = useState("");
 	const [tab, setTab] = useState<"create" | "connect">("create");
@@ -59,14 +51,14 @@ export function SalonOnboarding() {
 									<Field label="شناسهٔ کوتاه لاتین"><input className="field text-left" dir="ltr" name="slug" onChange={(event) => setSlug(event.target.value)} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required value={slug} /></Field>
 									<Field label="نام مدیر"><input className="field" name="ownerName" /></Field>
 									<Field label="تلفن سالن"><input className="field text-left" dir="ltr" name="phone" /></Field>
-									<Field label="شهر"><input className="field" name="city" /></Field>
+										<ProvinceCityFields provinces={provinces} />
 									<Field label="ایمیل سالن"><input className="field text-left" dir="ltr" name="email" type="email" /></Field>
 									<Field label="نشانی"><input className="field" name="address" /></Field>
 									<Field label="واحد پول"><select className="field" defaultValue="IRR" name="currency"><option value="IRR">ریال (IRR)</option><option value="USD">دلار (USD)</option><option value="EUR">یورو (EUR)</option></select></Field>
 								</div>
 								<Field label="روزهای کاری">
 									<div className="flex flex-wrap gap-2">
-										{weekDays.map((day) => <label className="flex cursor-pointer items-center gap-2 rounded-full bg-slate-50 px-3 py-2 text-sm" key={day.value}><input defaultChecked={day.value !== 5} name="businessDays" type="checkbox" value={day.value} />{day.label}</label>)}
+										{weekdays.map((day) => <label className="flex cursor-pointer items-center gap-2 rounded-full bg-slate-50 px-3 py-2 text-sm" key={day.value}><input defaultChecked={day.value !== 5} name="businessDays" type="checkbox" value={day.value} />{day.label}</label>)}
 									</div>
 								</Field>
 								<div className="grid gap-4 sm:grid-cols-2">

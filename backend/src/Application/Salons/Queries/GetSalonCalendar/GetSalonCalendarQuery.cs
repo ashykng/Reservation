@@ -56,7 +56,7 @@ public sealed class GetSalonCalendarQueryHandler(
 
         var bookings = await context.bookings
             .AsNoTracking()
-            .Where(booking => booking.salon_id == request.SalonId && booking.status == BookingStatus.Confirmed &&
+            .Where(booking => booking.salon_id == request.SalonId && booking.status_info.code == nameof(BookingStatus.Confirmed) &&
                               booking.booking_items.Any(item => item.busy_period.LowerBound < request.To &&
                                   item.busy_period.UpperBound > request.From &&
                                   (!staffMembershipId.HasValue || item.staff_membership_id == staffMembershipId)))

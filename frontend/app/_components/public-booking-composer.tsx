@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { CalendarClock, CheckCircle2, Clock3, Sparkles } from "lucide-react";
 
 import { cancelPublicBookingAction, checkPublicBookingAvailabilityAction, createPublicBookingAction } from "@/app/actions";
-import type { BookingAvailability, BookingReceipt, PublicSalonCatalog } from "@/src/api/backend-client";
+import type { BookingAvailability, BookingReceipt, PublicSalonCatalog } from "@/src/api/types";
 
 type PublicBookingComposerProps = { catalog: PublicSalonCatalog };
 

@@ -6,7 +6,7 @@ namespace backend.Domain.Entities;
 
 [Index("salon_id", "customer_id", "created_at", Name = "bookings_customer_created_idx", IsDescending = new[] { false, false, true })]
 [Index("salon_id", "booking_code", Name = "bookings_salon_id_booking_code_key", IsUnique = true)]
-[Index("salon_id", "status", "hold_expires_at", Name = "bookings_status_expiry_idx")]
+[Index("salon_id", "status_id", "hold_expires_at", Name = "bookings_status_expiry_idx")]
 public partial class Booking
 {
     [Key]
@@ -19,7 +19,14 @@ public partial class Booking
     [StringLength(32)]
     public string booking_code { get; set; } = null!;
 
-    public BookingStatus status { get; set; }
+    public Guid status_id { get; set; }
+
+    [NotMapped]
+    public BookingStatus status
+    {
+        get => BookingStatusLookup.FromId(status_id);
+        set => status_id = BookingStatusLookup.ToId(value);
+    }
 
     [StringLength(24)]
     public string source { get; set; } = null!;
@@ -58,6 +65,10 @@ public partial class Booking
 
     [InverseProperty("booking")]
     public virtual ICollection<Payment> payments { get; set; } = new List<Payment>();
+
+    [ForeignKey("status_id")]
+    [InverseProperty("bookings")]
+    public virtual BaseInfo status_info { get; set; } = null!;
 
     [ForeignKey("salon_id, customer_id")]
     [InverseProperty("bookings")]

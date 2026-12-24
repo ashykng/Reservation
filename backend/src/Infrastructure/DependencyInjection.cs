@@ -1,8 +1,9 @@
 ﻿using backend.Application.Common.Interfaces;
+using backend.Infrastructure;
+using backend.Infrastructure.Caching;
 using backend.Infrastructure.Data;
 using backend.Infrastructure.Data.Interceptors;
 using backend.Infrastructure.Identity;
-using backend.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -17,6 +18,8 @@ public static class DependencyInjection
     {
         var connectionString = builder.Configuration.GetConnectionString(Services.Database);
         Guard.Against.Null(connectionString, message: $"Connection string '{Services.Database}' not found.");
+        var redisConnectionString = builder.Configuration.GetConnectionString(Services.Redis);
+        Guard.Against.Null(redisConnectionString, message: $"Connection string '{Services.Redis}' not found.");
 
         builder.Services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
         builder.Services.AddScoped<ISaveChangesInterceptor, DispatchDomainEventsInterceptor>();
@@ -31,6 +34,12 @@ public static class DependencyInjection
         builder.EnrichNpgsqlDbContext<ApplicationDbContext>();
 
         builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
+        builder.Services.AddStackExchangeRedisCache(options =>
+        {
+            options.Configuration = redisConnectionString;
+            options.InstanceName = "reservation:";
+        });
+        builder.Services.AddSingleton<IReferenceDataCache, RedisReferenceDataCache>();
         builder.Services.AddScoped<IBookingConcurrencyLock, BookingConcurrencyLock>();
         builder.Services.AddHostedService<BookingExpirationBackgroundService>();
 

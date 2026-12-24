@@ -155,6 +155,68 @@ namespace backend.Infrastructure.Entities
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("backend.Domain.Entities.BaseInfo", b =>
+                {
+                    b.Property<Guid>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("cat_status_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("is_active")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("sort_order")
+                        .HasColumnType("integer");
+
+                    b.HasKey("id");
+
+                    b.HasIndex(new[] { "cat_status_id", "code" }, "baseinfo_cat_status_code_key")
+                        .IsUnique();
+
+                    b.ToTable("baseinfo");
+
+                    b.HasData(
+                        new
+                        {
+                            id = new Guid("d1ad15f7-dcf8-48df-a41d-9a2219a1a002"),
+                            cat_status_id = new Guid("d1ad15f7-dcf8-48df-a41d-9a2219a1a001"),
+                            code = "Confirmed",
+                            is_active = true,
+                            name = "Confirmed",
+                            sort_order = 1
+                        },
+                        new
+                        {
+                            id = new Guid("d1ad15f7-dcf8-48df-a41d-9a2219a1a003"),
+                            cat_status_id = new Guid("d1ad15f7-dcf8-48df-a41d-9a2219a1a001"),
+                            code = "Cancelled",
+                            is_active = true,
+                            name = "Cancelled",
+                            sort_order = 2
+                        },
+                        new
+                        {
+                            id = new Guid("d1ad15f7-dcf8-48df-a41d-9a2219a1a004"),
+                            cat_status_id = new Guid("d1ad15f7-dcf8-48df-a41d-9a2219a1a001"),
+                            code = "Expired",
+                            is_active = true,
+                            name = "Expired",
+                            sort_order = 3
+                        });
+                });
+
             modelBuilder.Entity("backend.Domain.Entities.Booking", b =>
                 {
                     b.Property<Guid>("id")
@@ -207,12 +269,10 @@ namespace backend.Infrastructure.Entities
                         .HasMaxLength(24)
                         .HasColumnType("character varying(24)");
 
-                    b.Property<string>("status")
-                        .IsRequired()
+                    b.Property<Guid>("status_id")
                         .ValueGeneratedOnAdd()
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)")
-                        .HasDefaultValue("Confirmed");
+                        .HasColumnType("uuid")
+                        .HasDefaultValue(new Guid("d1ad15f7-dcf8-48df-a41d-9a2219a1a002"));
 
                     b.Property<decimal>("total_price_amount")
                         .HasPrecision(12, 2)
@@ -228,18 +288,17 @@ namespace backend.Infrastructure.Entities
 
                     b.HasIndex("created_by_user_id");
 
+                    b.HasIndex("status_id");
+
                     b.HasIndex(new[] { "salon_id", "customer_id", "created_at" }, "bookings_customer_created_idx")
                         .IsDescending(false, false, true);
 
                     b.HasIndex(new[] { "salon_id", "booking_code" }, "bookings_salon_id_booking_code_key")
                         .IsUnique();
 
-                    b.HasIndex(new[] { "salon_id", "status", "hold_expires_at" }, "bookings_status_expiry_idx");
+                    b.HasIndex(new[] { "salon_id", "status_id", "hold_expires_at" }, "bookings_status_expiry_idx");
 
-                    b.ToTable("bookings", t =>
-                        {
-                            t.HasCheckConstraint("bookings_status_check", "status IN ('Confirmed', 'Cancelled', 'Expired')");
-                        });
+                    b.ToTable("bookings");
                 });
 
             modelBuilder.Entity("backend.Domain.Entities.BookingItem", b =>
@@ -315,6 +374,72 @@ namespace backend.Infrastructure.Entities
                     b.ToTable("booking_items");
                 });
 
+            modelBuilder.Entity("backend.Domain.Entities.CatStatus", b =>
+                {
+                    b.Property<Guid>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("is_active")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("id");
+
+                    b.HasIndex(new[] { "code" }, "catstatus_code_key")
+                        .IsUnique();
+
+                    b.ToTable("catstatus");
+
+                    b.HasData(
+                        new
+                        {
+                            id = new Guid("d1ad15f7-dcf8-48df-a41d-9a2219a1a001"),
+                            code = "booking-status",
+                            is_active = true,
+                            name = "Booking status"
+                        });
+                });
+
+            modelBuilder.Entity("backend.Domain.Entities.City", b =>
+                {
+                    b.Property<Guid>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("code")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<bool>("is_active")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("province_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("id");
+
+                    b.HasIndex(new[] { "province_id", "code" }, "city_province_code_key")
+                        .IsUnique();
+
+                    b.ToTable("city");
+                });
+
             modelBuilder.Entity("backend.Domain.Entities.Payment", b =>
                 {
                     b.Property<Guid>("id")
@@ -371,6 +496,33 @@ namespace backend.Infrastructure.Entities
                         .IsUnique();
 
                     b.ToTable("payments");
+                });
+
+            modelBuilder.Entity("backend.Domain.Entities.Province", b =>
+                {
+                    b.Property<Guid>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("code")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<bool>("is_active")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("id");
+
+                    b.HasIndex(new[] { "code" }, "province_code_key")
+                        .IsUnique();
+
+                    b.ToTable("province");
                 });
 
             modelBuilder.Entity("backend.Domain.Entities.Salon", b =>
@@ -1089,11 +1241,28 @@ namespace backend.Infrastructure.Entities
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("backend.Domain.Entities.BaseInfo", b =>
+                {
+                    b.HasOne("backend.Domain.Entities.CatStatus", "cat_status")
+                        .WithMany("base_infos")
+                        .HasForeignKey("cat_status_id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("cat_status");
+                });
+
             modelBuilder.Entity("backend.Domain.Entities.Booking", b =>
                 {
                     b.HasOne("backend.Domain.Entities.User", "created_by_user")
                         .WithMany("bookings")
                         .HasForeignKey("created_by_user_id");
+
+                    b.HasOne("backend.Domain.Entities.BaseInfo", "status_info")
+                        .WithMany("bookings")
+                        .HasForeignKey("status_id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("backend.Domain.Entities.SalonCustomer", "salon_customer")
                         .WithMany("bookings")
@@ -1105,6 +1274,8 @@ namespace backend.Infrastructure.Entities
                     b.Navigation("created_by_user");
 
                     b.Navigation("salon_customer");
+
+                    b.Navigation("status_info");
                 });
 
             modelBuilder.Entity("backend.Domain.Entities.BookingItem", b =>
@@ -1135,6 +1306,17 @@ namespace backend.Infrastructure.Entities
                     b.Navigation("service");
 
                     b.Navigation("staff_service");
+                });
+
+            modelBuilder.Entity("backend.Domain.Entities.City", b =>
+                {
+                    b.HasOne("backend.Domain.Entities.Province", "province")
+                        .WithMany("cities")
+                        .HasForeignKey("province_id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("province");
                 });
 
             modelBuilder.Entity("backend.Domain.Entities.Payment", b =>
@@ -1322,11 +1504,26 @@ namespace backend.Infrastructure.Entities
                     b.Navigation("staff_profile");
                 });
 
+            modelBuilder.Entity("backend.Domain.Entities.BaseInfo", b =>
+                {
+                    b.Navigation("bookings");
+                });
+
             modelBuilder.Entity("backend.Domain.Entities.Booking", b =>
                 {
                     b.Navigation("booking_items");
 
                     b.Navigation("payments");
+                });
+
+            modelBuilder.Entity("backend.Domain.Entities.CatStatus", b =>
+                {
+                    b.Navigation("base_infos");
+                });
+
+            modelBuilder.Entity("backend.Domain.Entities.Province", b =>
+                {
+                    b.Navigation("cities");
                 });
 
             modelBuilder.Entity("backend.Domain.Entities.Salon", b =>

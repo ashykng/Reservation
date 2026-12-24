@@ -3,12 +3,15 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Clock3, MapPin, Phone, Sparkles } from "lucide-react";
 
 import { PublicBookingComposer } from "@/app/_components/public-booking-composer";
-import { BackendApiError, getPublicSalonCatalog } from "@/src/api/backend-client";
+import { BackendApiError, createApiClient } from "@/src/api/api-client";
+import type { PublicSalonCatalog } from "@/src/api/types";
 
 export default async function PublicSalonPage({ params }: { params: { salonId: string } }) {
 	let catalog;
 	try {
-		catalog = await getPublicSalonCatalog(params.salonId);
+		const api = createApiClient();
+		await api.client.getPublicCatalog(params.salonId);
+		catalog = api.getResponseBody<PublicSalonCatalog>();
 	} catch (error) {
 		if (error instanceof BackendApiError && error.status === 404) notFound();
 		return <main className="grid min-h-screen place-items-center bg-[#faf7f8] px-4" dir="rtl"><section className="panel-card max-w-lg text-center"><h1 className="text-xl font-bold">اطلاعات سالن بارگذاری نشد</h1><p className="mt-3 text-sm leading-7 text-slate-500">{error instanceof Error ? error.message : "ارتباط با سرور برقرار نشد."}</p><Link className="primary-button mt-5 inline-flex" href="/salons">بازگشت به سالن‌ها</Link></section></main>;

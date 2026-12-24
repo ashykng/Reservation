@@ -17,13 +17,19 @@ internal sealed class ApiExceptionOperationTransformer : IOpenApiOperationTransf
         operation.Responses ??= [];
         operation.Responses.TryAdd("400", new OpenApiResponse { Description = "Bad Request" });
 
-        var requiresAuth = context.Description.ActionDescriptor.EndpointMetadata
-            .Any(m => m is IAuthorizeData);
+        var endpointMetadata = context.Description.ActionDescriptor.EndpointMetadata;
+        var requiresAuth = endpointMetadata.Any(m => m is IAuthorizeData)
+            && endpointMetadata.All(m => m is not IAllowAnonymous);
 
         if (requiresAuth)
         {
             operation.Responses.TryAdd("401", new OpenApiResponse { Description = "Unauthorized" });
             operation.Responses.TryAdd("403", new OpenApiResponse { Description = "Forbidden" });
+            operation.Security ??= [];
+            operation.Security.Add(new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("Bearer", context.Document)] = []
+            });
         }
 
         return Task.CompletedTask;

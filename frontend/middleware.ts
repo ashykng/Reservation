@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { REFRESH_COOKIE, SESSION_COOKIE } from "@/config";
-import { refreshAccessToken } from "@/src/api/backend-client";
+import { createApiClient } from "@/src/api/api-client";
+import type { Client } from "@/src/api/client";
 
 export async function middleware(request: NextRequest) {
 	const isAuthPath = request.nextUrl.pathname === "/sign-in" || request.nextUrl.pathname === "/sign-up";
@@ -15,7 +16,9 @@ export async function middleware(request: NextRequest) {
 		const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
 		if (refreshToken) {
 			try {
-				const tokens = await refreshAccessToken(refreshToken);
+				const api = createApiClient();
+				const tokens = await api.client.refresh({ refreshToken } as Parameters<Client["refresh"]>[0]);
+				if (!tokens?.accessToken || !tokens.refreshToken || !tokens.expiresIn) throw new Error("Session refresh returned no tokens.");
 				request.cookies.set(SESSION_COOKIE, tokens.accessToken);
 				request.cookies.set(REFRESH_COOKIE, tokens.refreshToken);
 				const response = NextResponse.next({ request });

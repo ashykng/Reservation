@@ -38,10 +38,13 @@ public class FunctionalTestSetup
 
         await _app.ResourceNotifications.WaitForResourceHealthyAsync(
             Services.Database, cancellationToken);
+        await _app.ResourceNotifications.WaitForResourceHealthyAsync(
+            Services.Redis, cancellationToken);
 
         var connectionString = (await _app.GetConnectionStringAsync(Services.Database))!;
+        var redisConnectionString = (await _app.GetConnectionStringAsync(Services.Redis))!;
 
-        _factory = new WebApiFactory(connectionString);
+        _factory = new WebApiFactory(connectionString, redisConnectionString);
         ScopeFactory = _factory.Services.GetRequiredService<IServiceScopeFactory>();
         DbResetter = await DatabaseResetter.CreateAsync(connectionString);
     }

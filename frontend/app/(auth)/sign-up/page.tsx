@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { Flower2, Loader } from 'lucide-react';
 
 import { Button } from '../../_components/ui/button';
@@ -20,6 +20,7 @@ import { signUp } from '../actions';
 export default function SignUp() {
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
+  const [, startTransition] = useTransition();
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -36,11 +37,13 @@ export default function SignUp() {
     }
 
     setLoading(true);
-    const res = await signUp(formData);
-    if (res && res.error) {
-      setError(res.error);
-    }
-    setLoading(false);
+    setError(undefined);
+    startTransition(() => {
+      void signUp(formData).then((res) => {
+        if (res?.error) setError(res.error);
+        setLoading(false);
+      });
+    });
   };
 
   return (

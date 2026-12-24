@@ -6,7 +6,7 @@ The project was generated using the [Clean.Architecture.Solution.Template](https
 
 - The [.NET SDK](https://dotnet.microsoft.com/download) for `net10.0` (`global.json` sets the minimum version)
 - [Node.js](https://nodejs.org/) (LTS), if the solution includes an Angular or React client
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) or [Podman](https://podman.io/), if the solution uses SQL Server or PostgreSQL. Aspire runs the database in a container, for local development and the functional tests.
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) or [Podman](https://podman.io/), if the solution uses SQL Server or PostgreSQL. Aspire runs the database and Redis in containers for local development and the functional tests.
 - The [Aspire CLI](https://aspire.dev/get-started/install-cli/) (recommended)
 
 Alternatively, open the solution in the included [Dev Container](#dev-container), which has everything installed.
@@ -131,6 +131,12 @@ Register and sign in through the Identity API before using salon management rout
 - `GET /api/salons/{salonId}/services` lists active service options for active salon members.
 - `PUT /api/salons/{salonId}/staff/me/schedule` lets an authenticated staff member maintain their own working hours and service-specific duration/price. Inactive service assignments remain stored to preserve booking history.
 - `GET /api/salons/{salonId}/bookings?from={utc}&to={utc}&staffMembershipId={id}` lists confirmed appointments in a UTC range of up to 31 days. Managers can optionally filter by staff; staff can only view their own appointments.
+- Reference data is available through public `GET /api/catstatus` and `GET /api/catstatus/{id}`, `GET /api/baseinfo?catStatusId={id}` and `GET /api/baseinfo/{id}`, `GET /api/province` and `GET /api/province/{id}`, and `GET /api/city` and `GET /api/city/{id}` endpoints. Filter cities for one province with `GET /api/city/findallFilterByprovince/{provinceId}`.
+- Reference-data reads use Redis with a five-minute TTL and cache invalidation after writes; category changes also invalidate base-info data, and province changes invalidate cities. Aspire starts Redis for local runs; provide a managed Redis-compatible endpoint through `ConnectionStrings:redis` for publishing or running the Web API outside Aspire.
+- Administrators manage lookup categories and values with `POST`, `PUT /{id}`, and `DELETE /{id}` on `/api/catstatus` and `/api/baseinfo`; province and city data have the same routes under `/api/province` and `/api/city`. All write endpoints require an administrator bearer token. A province with cities, a category with values, and system booking statuses cannot be deleted.
+- The `booking-status` category and its `Confirmed`, `Cancelled`, and `Expired` values are seeded. Booking rows reference these values by `status_id`; the reference-data migration preserves existing booking statuses while converting the schema.
+- The `weekday` category is seeded with Persian names and numeric codes matching .NET `DayOfWeek` (`Sunday = 0` through `Saturday = 6`); display order starts with Saturday.
+- The reference-data seed includes all 31 Iranian provinces and 1,481 cities from [sajaddp/list-of-cities-in-Iran](https://github.com/sajaddp/list-of-cities-in-Iran) version 3.1.2. The upstream dataset is licensed under GPL-3.0; see its repository for the license and data details.
 - Managers can update/deactivate a staff member with `PUT /api/salons/{salonId}/staff/{staffMembershipId}` and update/deactivate a service with `PUT /api/salons/{salonId}/services/{serviceId}`. Historical booking snapshots are retained.
 - Managers list, add, and remove salon closures with `GET`/`POST /api/salons/{salonId}/closures` and `DELETE /api/salons/{salonId}/closures/{closureId}`. Add closures with UTC `startsAt`, `endsAt`, and optional `reason`.
 - Staff can view and manage their own time off; managers can manage any staff member's time off through `GET`/`POST /api/salons/{salonId}/staff/{staffMembershipId}/time-off` and `DELETE /api/salons/{salonId}/staff/{staffMembershipId}/time-off/{timeOffId}`. A closure or time-off range that overlaps an existing confirmed appointment is rejected.

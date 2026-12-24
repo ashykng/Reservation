@@ -4,9 +4,14 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { REFRESH_COOKIE, SALON_COOKIE, SESSION_COOKIE } from "@/config";
-import { BackendApiError, login, register } from "@/src/api/backend-client";
+import { createApiClient, BackendApiError } from "@/src/api/api-client";
+import type { Client } from "@/src/api/client";
 
-function saveTokens(tokens: Awaited<ReturnType<typeof login>>) {
+function saveTokens(tokens: Awaited<ReturnType<Client["login"]>>) {
+	if (!tokens?.accessToken || !tokens.refreshToken || typeof tokens.expiresIn !== "number" || !Number.isFinite(tokens.expiresIn) || tokens.expiresIn <= 0) {
+		throw new Error("توکن ورود از سرور معتبر نیست؛ دوباره تلاش کنید.");
+	}
+
 	cookies().delete(SALON_COOKIE);
 	const options = {
 		httpOnly: true,
@@ -33,9 +38,11 @@ export async function signUp(formData: FormData) {
 	}
 
 	try {
-		await register(email, password);
-		const token = await login(email, password);
-		saveTokens(token);
+		const registerApi = createApiClient();
+		await registerApi.client.register({ email, password } as Parameters<Client["register"]>[0]);
+		const loginApi = createApiClient();
+		const tokens = await loginApi.client.login(false, undefined, { email, password } as Parameters<Client["login"]>[2]);
+		saveTokens(tokens);
 	} catch (error) {
 		return { error: getAuthError(error, "signup") };
 	}
@@ -49,8 +56,9 @@ export async function signIn(formData: FormData) {
 	if (!email || !password) return { error: "ایمیل و گذرواژه را وارد کنید." };
 
 	try {
-		const token = await login(email, password);
-		saveTokens(token);
+		const api = createApiClient();
+		const tokens = await api.client.login(false, undefined, { email, password } as Parameters<Client["login"]>[2]);
+		saveTokens(tokens);
 	} catch (error) {
 		return { error: getAuthError(error, "signin") };
 	}

@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { CalendarClock, CheckCircle2, Clock3, Sparkles } from "lucide-react";
 
 import { checkBookingAvailabilityAction, createBookingAction } from "@/app/actions";
-import type { BookingAvailability, BookingReceipt, SalonService, SalonStaff } from "@/src/api/backend-client";
+import type { BookingAvailability, BookingReceipt, SalonService, SalonStaff } from "@/src/api/types";
 
 type BookingComposerProps = {
 	services: SalonService[];

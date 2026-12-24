@@ -1,7 +1,9 @@
 ﻿using backend.Domain.Constants;
 using backend.Infrastructure.Identity;
+using backend.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -9,6 +11,15 @@ namespace backend.Infrastructure.Data;
 
 public static class InitialiserExtensions
 {
+    public static async Task SeedReferenceDataAsync(this WebApplication app)
+    {
+        using var scope = app.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await SeedData.SeedReferenceDataAsync(context);
+        var referenceDataCache = scope.ServiceProvider.GetRequiredService<IReferenceDataCache>();
+        await referenceDataCache.InvalidateAllAsync(CancellationToken.None);
+    }
+
     public static async Task InitialiseDatabaseAsync(this WebApplication app)
     {
         using var scope = app.Services.CreateScope();
@@ -26,22 +37,27 @@ public class ApplicationDbContextInitialiser
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole> _roleManager;
+    private readonly IReferenceDataCache _referenceDataCache;
 
-    public ApplicationDbContextInitialiser(ILogger<ApplicationDbContextInitialiser> logger, ApplicationDbContext context, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
+    public ApplicationDbContextInitialiser(
+        ILogger<ApplicationDbContextInitialiser> logger,
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager,
+        RoleManager<IdentityRole> roleManager,
+        IReferenceDataCache referenceDataCache)
     {
         _logger = logger;
         _context = context;
         _userManager = userManager;
         _roleManager = roleManager;
+        _referenceDataCache = referenceDataCache;
     }
 
     public async Task InitialiseAsync()
     {
         try
         {
-            // See https://jasontaylor.dev/ef-core-database-initialisation-strategies
-            await _context.Database.EnsureDeletedAsync();
-            await _context.Database.EnsureCreatedAsync();
+            await _context.Database.MigrateAsync();
         }
         catch (Exception ex)
         {
@@ -85,24 +101,7 @@ public class ApplicationDbContextInitialiser
             }
         }
 
-        // Default data
-        // Seed, if necessary
-        // if (!_context.TodoLists.Any())
-        // {
-        //     _context.TodoLists.Add(new TodoList
-        //     {
-        //         Title = "Tasks",
-        //         Colour = Colour.Green,
-        //         Items =
-        //         {
-        //             new TodoItem { Title = "Make a todo list 📃" },
-        //             new TodoItem { Title = "Check off the first item ✅" },
-        //             new TodoItem { Title = "Realise you've already done two things on the list! 🤯"},
-        //             new TodoItem { Title = "Reward yourself with a nice, long nap 🏆" },
-        //         }
-        //     });
-        //
-        //     await _context.SaveChangesAsync();
-        // }
+        await SeedData.SeedReferenceDataAsync(_context);
+        await _referenceDataCache.InvalidateAllAsync(CancellationToken.None);
     }
 }

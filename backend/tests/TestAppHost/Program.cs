@@ -11,6 +11,8 @@ public class Program
         builder.AddPostgres(Services.DatabaseServer)
             .AddDatabase(Services.Database);
 
+        builder.AddRedis(Services.Redis);
+
         builder.Build().Run();
     }
 }

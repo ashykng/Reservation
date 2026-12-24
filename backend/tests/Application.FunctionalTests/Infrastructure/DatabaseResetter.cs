@@ -1,5 +1,6 @@
 using Npgsql;
 using Respawn;
+using Respawn.Graph;
 using System.Data.Common;
 
 namespace backend.Application.FunctionalTests.Infrastructure;
@@ -20,7 +21,16 @@ internal sealed class DatabaseResetter : IAsyncDisposable
         var connection = new NpgsqlConnection(connectionString);
 
         await connection.OpenAsync();
-        var respawner = await Respawner.CreateAsync(connection);
+        var respawner = await Respawner.CreateAsync(connection, new RespawnerOptions
+        {
+            TablesToIgnore =
+            [
+                new Table("baseinfo"),
+                new Table("catstatus"),
+                new Table("city"),
+                new Table("province")
+            ]
+        });
         await connection.CloseAsync();
         return new DatabaseResetter(connection, respawner);
     }

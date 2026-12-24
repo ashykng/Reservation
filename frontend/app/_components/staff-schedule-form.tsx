@@ -4,20 +4,17 @@ import { useState } from "react";
 
 import { saveMyScheduleAction } from "@/app/actions";
 import { ActionForm } from "@/app/_components/action-form";
+import type { WeekdayOption } from "@/src/api/types";
 type ScheduleService = { id: string; name: string; defaultDurationMinutes: number; defaultPriceAmount: number };
-const weekDays = [
-	{ value: 6, label: "شنبه" }, { value: 0, label: "یکشنبه" }, { value: 1, label: "دوشنبه" },
-	{ value: 2, label: "سه‌شنبه" }, { value: 3, label: "چهارشنبه" }, { value: 4, label: "پنجشنبه" }, { value: 5, label: "جمعه" },
-];
 
-export function StaffScheduleForm({ services }: { services: ScheduleService[] }) {
-	const [days, setDays] = useState<number[]>([6, 0, 1, 2, 3, 4]);
+export function StaffScheduleForm({ services, weekdays }: { services: ScheduleService[]; weekdays: WeekdayOption[] }) {
+	const [days, setDays] = useState<number[]>(() => weekdays.filter((day) => day.value !== 5).map((day) => day.value));
 	const [offerings, setOfferings] = useState<string[]>([]);
 
 	return <ActionForm action={saveMyScheduleAction} className="space-y-6">
 		<section className="space-y-3">
 			<div><h2 className="section-title">روزها و ساعت‌های حضور</h2><p className="mt-1 text-sm text-slate-500">برای هر روز، ساعت شروع و پایان را مشخص کنید.</p></div>
-			{weekDays.map((day) => {
+			{weekdays.map((day) => {
 				const active = days.includes(day.value);
 				return <div className="grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-[1fr_1fr_1fr] sm:items-end" key={day.value}>
 					<label className="flex items-center gap-2 pb-2 text-sm font-medium"><input checked={active} className="size-4 accent-[#8d4b68]" name="workingDays" onChange={(event) => setDays((current) => event.target.checked ? [...current, day.value] : current.filter((value) => value !== day.value))} type="checkbox" value={day.value} />{day.label}</label>

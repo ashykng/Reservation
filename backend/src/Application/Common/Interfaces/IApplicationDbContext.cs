@@ -8,9 +8,17 @@ public interface IApplicationDbContext
 
     DbSet<Booking> bookings { get; }
 
+    DbSet<BaseInfo> baseinfos { get; }
+
+    DbSet<CatStatus> catstatuses { get; }
+
+    DbSet<City> cities { get; }
+
     DbSet<BookingItem> booking_items { get; }
 
     DbSet<Payment> payments { get; }
+
+    DbSet<Province> provinces { get; }
 
     DbSet<Salon> salons { get; }
 

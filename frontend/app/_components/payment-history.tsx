@@ -4,7 +4,7 @@ import { useState } from "react";
 import { History } from "lucide-react";
 
 import { getBookingPaymentHistoryAction } from "@/app/actions";
-import type { BookingPaymentHistory } from "@/src/api/backend-client";
+import type { BookingPaymentHistory } from "@/src/api/types";
 
 type PaymentHistoryProps = { bookingId: string; currency: string };
 

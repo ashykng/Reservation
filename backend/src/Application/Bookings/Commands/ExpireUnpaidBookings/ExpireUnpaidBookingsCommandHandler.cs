@@ -13,7 +13,7 @@ public sealed class ExpireUnpaidBookingsCommandHandler(
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var salonIds = await context.bookings
-            .Where(booking => booking.status == BookingStatus.Confirmed && booking.hold_expires_at <= now)
+            .Where(booking => booking.status_info.code == nameof(BookingStatus.Confirmed) && booking.hold_expires_at <= now)
             .Select(booking => booking.salon_id)
             .Distinct()
             .ToListAsync(cancellationToken);
@@ -27,7 +27,7 @@ public sealed class ExpireUnpaidBookingsCommandHandler(
             var expiredBookings = await context.bookings
                 .Include(booking => booking.payments)
                 .Include(booking => booking.booking_items)
-                .Where(booking => booking.salon_id == salonId && booking.status == BookingStatus.Confirmed &&
+                .Where(booking => booking.salon_id == salonId && booking.status_info.code == nameof(BookingStatus.Confirmed) &&
                                   booking.hold_expires_at <= now)
                 .ToListAsync(cancellationToken);
 

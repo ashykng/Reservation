@@ -33,7 +33,7 @@ public sealed class CreateSalonClosureCommandHandler(
     {
         await access.EnsureManagerAsync(request.SalonId, cancellationToken);
         var conflicts = await context.booking_items.AnyAsync(item =>
-            item.salon_id == request.SalonId && item.booking.status == BookingStatus.Confirmed &&
+            item.salon_id == request.SalonId && item.booking.status_info.code == nameof(BookingStatus.Confirmed) &&
             item.busy_period.LowerBound < request.EndsAt && item.busy_period.UpperBound > request.StartsAt,
             cancellationToken);
         if (conflicts)
@@ -124,7 +124,7 @@ public sealed class CreateStaffTimeOffCommandHandler(
 
         var conflicts = await context.booking_items.AnyAsync(item =>
             item.salon_id == request.SalonId && item.staff_membership_id == request.StaffMembershipId &&
-            item.booking.status == BookingStatus.Confirmed && item.busy_period.LowerBound < request.EndsAt &&
+            item.booking.status_info.code == nameof(BookingStatus.Confirmed) && item.busy_period.LowerBound < request.EndsAt &&
             item.busy_period.UpperBound > request.StartsAt, cancellationToken);
         if (conflicts)
         {

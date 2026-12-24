@@ -3,33 +3,19 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 
-import { SALON_COOKIE, SESSION_COOKIE } from "@/config";
-import {
-	addSalonStaff,
-	cancelBooking,
-	createBooking,
-	createSalon,
-	createSalonClosure,
-	createSalonService,
-	createStaffTimeOff,
-	deleteSalonClosure,
-	findBookingAvailability,
-	getServiceCatalog,
-	getBookingPaymentHistory,
-	registerBookingPayment,
-	setMySalonSchedule,
-	getStaffTimeOff,
-	deleteStaffTimeOff,
-	updateSalonService,
-	updateSalonSetup,
-	updateSalonStaff,
-	type BookingServiceSelection,
-	type BookingAvailability,
-	type BookingReceipt,
-	type StaffOffering,
-	type StaffTimeOff,
-	type BookingPaymentHistory,
-} from "@/src/api/backend-client";
+import { REFRESH_COOKIE, SALON_COOKIE, SESSION_COOKIE } from "@/config";
+import { createApiClient, BackendApiError } from "@/src/api/api-client";
+import type { Client } from "@/src/api/client";
+import type {
+	BookingAvailability,
+	BookingPaymentHistory,
+	BookingReceipt,
+	BookingServiceSelection,
+	City,
+	SalonSetup,
+	StaffOffering,
+	StaffTimeOff,
+} from "@/src/api/types";
 
 type ActionResult = { error?: string; success?: string };
 type AvailabilityActionResult = { error?: string; data?: BookingAvailability | null };
@@ -41,6 +27,74 @@ function readSalonContext() {
 	if (!accessToken) return { error: "نشست شما منقضی شده است؛ دوباره وارد شوید." } as const;
 	if (!salonId) return { error: "ابتدا سالن را ایجاد یا به آن متصل کنید." } as const;
 	return { accessToken, salonId } as const;
+}
+
+function saveRefreshedTokens(tokens: Awaited<ReturnType<Client["refresh"]>>) {
+	if (
+		!tokens?.accessToken ||
+		!tokens.refreshToken ||
+		typeof tokens.expiresIn !== "number" ||
+		!Number.isFinite(tokens.expiresIn) ||
+		tokens.expiresIn <= 0
+	) {
+		throw new Error("تمدید نشست ناموفق بود؛ دوباره وارد شوید.");
+	}
+
+	const cookieOptions = {
+		httpOnly: true,
+		secure: process.env.NODE_ENV === "production",
+		sameSite: "lax" as const,
+		path: "/",
+	};
+	cookies().set(SESSION_COOKIE, tokens.accessToken, {
+		...cookieOptions,
+		maxAge: Math.max(0, tokens.expiresIn - 60),
+	});
+	cookies().set(REFRESH_COOKIE, tokens.refreshToken, {
+		...cookieOptions,
+		maxAge: 60 * 60 * 24 * 14,
+	});
+}
+
+async function refreshSessionAccessToken() {
+	const refreshToken = cookies().get(REFRESH_COOKIE)?.value;
+	if (!refreshToken) {
+		cookies().delete(SESSION_COOKIE);
+		throw new Error("نشست شما منقضی شده است؛ دوباره وارد شوید.");
+	}
+
+	try {
+		const api = createApiClient();
+		const tokens = await api.client.refresh({ refreshToken } as Parameters<Client["refresh"]>[0]);
+		if (!tokens?.accessToken || !tokens.refreshToken || !tokens.expiresIn) {
+			throw new Error("تمدید نشست ناموفق بود؛ دوباره وارد شوید.");
+		}
+		saveRefreshedTokens(tokens);
+		return tokens.accessToken;
+	} catch (error) {
+		if (error instanceof BackendApiError && error.status === 401) {
+			cookies().delete(SESSION_COOKIE);
+			cookies().delete(REFRESH_COOKIE);
+			throw new Error("نشست شما منقضی شده است؛ دوباره وارد شوید.");
+		}
+		throw error;
+	}
+}
+
+async function createSalonWithSession(accessToken: string | undefined, payload: Record<string, unknown>) {
+	let currentAccessToken = accessToken ?? (await refreshSessionAccessToken());
+	try {
+		const api = createApiClient(currentAccessToken);
+		await api.client.createSalon(payload as Parameters<Client["createSalon"]>[0]);
+		return api.getResponseBody<SalonSetup>();
+	} catch (error) {
+		if (!(error instanceof BackendApiError) || error.status !== 401) throw error;
+
+		currentAccessToken = await refreshSessionAccessToken();
+		const api = createApiClient(currentAccessToken);
+		await api.client.createSalon(payload as Parameters<Client["createSalon"]>[0]);
+		return api.getResponseBody<SalonSetup>();
+	}
 }
 
 function text(formData: FormData, name: string) {
@@ -69,6 +123,17 @@ function selectedDays(formData: FormData, name = "businessDays") {
 		.filter((value) => Number.isInteger(value) && value >= 0 && value <= 6);
 }
 
+export async function getCitiesAction(provinceId: string): Promise<{ error?: string; data?: City[] }> {
+	if (!provinceId.trim()) return { data: [] };
+	try {
+		const api = createApiClient();
+		await api.client.getCities(provinceId.trim());
+		return { data: api.getResponseBody<City[]>() };
+	} catch (error) {
+		return { error: error instanceof Error ? error.message : "دریافت فهرست شهرها انجام نشد." };
+	}
+}
+
 export async function connectSalonAction(formData: FormData): Promise<ActionResult> {
 	const accessToken = cookies().get(SESSION_COOKIE)?.value;
 	const salonId = text(formData, "salonId");
@@ -76,7 +141,7 @@ export async function connectSalonAction(formData: FormData): Promise<ActionResu
 	if (!salonId) return { error: "شناسهٔ سالن را وارد کنید." };
 
 	try {
-		await getServiceCatalog(accessToken, salonId);
+		await createApiClient(accessToken).client.getServiceCatalog(salonId);
 		cookies().set(SALON_COOKIE, salonId, {
 			httpOnly: true,
 			secure: process.env.NODE_ENV === "production",
@@ -93,7 +158,6 @@ export async function connectSalonAction(formData: FormData): Promise<ActionResu
 
 export async function createSalonAction(formData: FormData): Promise<ActionResult> {
 	const accessToken = cookies().get(SESSION_COOKIE)?.value;
-	if (!accessToken) return { error: "نشست شما منقضی شده است؛ دوباره وارد شوید." };
 	const name = text(formData, "name");
 	const businessDays = selectedDays(formData);
 	const opensAt = timeOnly(text(formData, "opensAt"));
@@ -101,9 +165,8 @@ export async function createSalonAction(formData: FormData): Promise<ActionResul
 	if (!name || !businessDays.length || !opensAt || !closesAt || opensAt >= closesAt) {
 		return { error: "نام سالن، روزهای کاری و بازهٔ زمانی معتبر را وارد کنید." };
 	}
-
 	try {
-		const setup = await createSalon(accessToken, {
+		const setup = await createSalonWithSession(accessToken, {
 			name,
 			slug: text(formData, "slug").toLowerCase(),
 			timezone: text(formData, "timezone") || "Asia/Tehran",
@@ -141,7 +204,7 @@ export async function updateSalonAction(formData: FormData): Promise<ActionResul
 	const context = readSalonContext();
 	if ("error" in context) return context;
 	try {
-		await updateSalonSetup(context.accessToken, context.salonId, {
+		await createApiClient(context.accessToken).client.update(context.salonId, {
 			name: text(formData, "name"),
 			slug: text(formData, "slug").toLowerCase(),
 			timezone: text(formData, "timezone"),
@@ -160,7 +223,7 @@ export async function updateSalonAction(formData: FormData): Promise<ActionResul
 			cancellationCutoffMinutes: number(formData, "cancellationCutoffMinutes"),
 			allowCustomerCancellation: formData.get("allowCustomerCancellation") === "on",
 			businessHours: JSON.parse(text(formData, "businessHours")),
-		});
+		} as Parameters<Client["update"]>[1]);
 		revalidatePath("/");
 		return { success: "تنظیمات سالن ذخیره شد." };
 	} catch (error) {
@@ -174,7 +237,7 @@ export async function createSalonServiceAction(formData: FormData): Promise<Acti
 	const assignments = formData.getAll("staffMembershipIds").map(String);
 	if (!assignments.length) return { error: "برای این خدمت دست‌کم یک پرسنل فعال و قابل رزرو انتخاب کنید." };
 	try {
-		await createSalonService(context.accessToken, context.salonId, {
+		await createApiClient(context.accessToken).client.createService(context.salonId, {
 			name: text(formData, "name"),
 			description: optional(formData, "description"),
 			categoryName: optional(formData, "categoryName"),
@@ -188,7 +251,7 @@ export async function createSalonServiceAction(formData: FormData): Promise<Acti
 				bufferBeforeMinutes: number(formData, "bufferBeforeMinutes"),
 				bufferAfterMinutes: number(formData, "bufferAfterMinutes"),
 			})),
-		});
+		} as Parameters<Client["createService"]>[1]);
 		revalidatePath("/");
 		return { success: "خدمت جدید اضافه شد." };
 	} catch (error) {
@@ -203,7 +266,7 @@ export async function updateSalonServiceAction(formData: FormData): Promise<Acti
 	const isActive = formData.get("isActive") === "on";
 	if (isActive && !assignments.length) return { error: "برای خدمت فعال، دست‌کم یک همکار قابل رزرو انتخاب کنید." };
 	try {
-		await updateSalonService(context.accessToken, context.salonId, text(formData, "serviceId"), {
+		await createApiClient(context.accessToken).client.updateService(context.salonId, text(formData, "serviceId"), {
 			name: text(formData, "name"),
 			description: optional(formData, "description"),
 			categoryName: optional(formData, "categoryName"),
@@ -218,7 +281,7 @@ export async function updateSalonServiceAction(formData: FormData): Promise<Acti
 				bufferBeforeMinutes: number(formData, "bufferBeforeMinutes"),
 				bufferAfterMinutes: number(formData, "bufferAfterMinutes"),
 			})),
-		});
+		} as Parameters<Client["updateService"]>[2]);
 		revalidatePath("/");
 		return { success: "اطلاعات خدمت به‌روزرسانی شد." };
 	} catch (error) {
@@ -236,7 +299,7 @@ export async function addSalonStaffAction(formData: FormData): Promise<ActionRes
 		return { error: "روزهای کاری و ساعت شروع و پایان معتبر را مشخص کنید." };
 	}
 	try {
-		await addSalonStaff(context.accessToken, context.salonId, {
+		await createApiClient(context.accessToken).client.addStaff(context.salonId, {
 			email: text(formData, "email"),
 			fullName: text(formData, "fullName"),
 			phone: optional(formData, "phone"),
@@ -249,7 +312,7 @@ export async function addSalonStaffAction(formData: FormData): Promise<ActionRes
 			isBookable: true,
 			acceptsOnline: true,
 			workingHours: days.map((weekday) => ({ weekday, startsAt, endsAt })),
-		});
+		} as Parameters<Client["addStaff"]>[1]);
 		revalidatePath("/");
 		return { success: "عضو جدید به سالن اضافه شد." };
 	} catch (error) {
@@ -261,14 +324,14 @@ export async function updateStaffAction(formData: FormData): Promise<ActionResul
 	const context = readSalonContext();
 	if ("error" in context) return context;
 	try {
-		await updateSalonStaff(context.accessToken, context.salonId, text(formData, "staffMembershipId"), {
+		await createApiClient(context.accessToken).client.updateStaff(context.salonId, text(formData, "staffMembershipId"), {
 			publicName: optional(formData, "publicName"),
 			biography: optional(formData, "biography"),
 			displayColor: "#d887a5",
 			isBookable: formData.get("isBookable") === "on",
 			acceptsOnline: formData.get("acceptsOnline") === "on",
 			isActive: formData.get("isActive") === "on",
-		});
+		} as Parameters<Client["updateStaff"]>[2]);
 		revalidatePath("/");
 		return { success: "پروفایل پرسنل به‌روزرسانی شد." };
 	} catch (error) {
@@ -293,9 +356,12 @@ export async function checkBookingAvailabilityAction(formData: FormData): Promis
 	const services = selectedBookingServices(formData);
 	if (!services.length || services.length > 8) return { error: "بین یک تا هشت خدمت انتخاب کنید." };
 	try {
-		const availability = await findBookingAvailability({ salonId: context.salonId, services });
+		const api = createApiClient();
+		await api.client.findAvailability({ salonId: context.salonId, services } as Parameters<Client["findAvailability"]>[0]);
+		const availability = api.getResponseBody<BookingAvailability>();
 		return { data: availability };
 	} catch (error) {
+		if (error instanceof BackendApiError && error.status === 404) return { data: null };
 		return { error: error instanceof Error ? error.message : "بررسی زمان آزاد انجام نشد." };
 	}
 }
@@ -306,14 +372,16 @@ export async function createBookingAction(formData: FormData): Promise<CreateBoo
 	const services = selectedBookingServices(formData);
 	if (!services.length || services.length > 8) return { error: "بین یک تا هشت خدمت انتخاب کنید." };
 	try {
-		const booking = await createBooking({
+		const api = createApiClient();
+		await api.client.createBooking({
 			salonId: context.salonId,
 			customerName: text(formData, "customerName"),
 			customerPhone: text(formData, "customerPhone"),
 			customerEmail: optional(formData, "customerEmail"),
 			customerNote: optional(formData, "customerNote"),
 			services,
-		});
+		} as Parameters<Client["createBooking"]>[0]);
+		const booking = api.getResponseBody<BookingReceipt>();
 		revalidatePath("/");
 		return { success: `رزرو با کد ${booking.bookingCode} ثبت شد.`, data: booking };
 	} catch (error) {
@@ -327,8 +395,11 @@ export async function checkPublicBookingAvailabilityAction(formData: FormData): 
 	if (!salonId) return { error: "شناسهٔ سالن معتبر نیست." };
 	if (!services.length || services.length > 8) return { error: "بین یک تا هشت خدمت انتخاب کنید." };
 	try {
-		return { data: await findBookingAvailability({ salonId, services }) };
+		const api = createApiClient();
+		await api.client.findAvailability({ salonId, services } as Parameters<Client["findAvailability"]>[0]);
+		return { data: api.getResponseBody<BookingAvailability>() };
 	} catch (error) {
+		if (error instanceof BackendApiError && error.status === 404) return { data: null };
 		return { error: error instanceof Error ? error.message : "بررسی زمان آزاد انجام نشد." };
 	}
 }
@@ -341,14 +412,16 @@ export async function createPublicBookingAction(formData: FormData): Promise<Cre
 	if (!salonId || !customerName || !customerPhone) return { error: "اطلاعات مشتری را کامل کنید." };
 	if (!services.length || services.length > 8) return { error: "بین یک تا هشت خدمت انتخاب کنید." };
 	try {
-		const receipt = await createBooking({
+		const api = createApiClient();
+		await api.client.createBooking({
 			salonId,
 			customerName,
 			customerPhone,
 			customerEmail: optional(formData, "customerEmail"),
 			customerNote: optional(formData, "customerNote"),
 			services,
-		});
+		} as Parameters<Client["createBooking"]>[0]);
+		const receipt = api.getResponseBody<BookingReceipt>();
 		return { success: `رزرو با کد ${receipt.bookingCode} ثبت شد.`, data: receipt };
 	} catch (error) {
 		return { error: error instanceof Error ? error.message : "ثبت رزرو انجام نشد." };
@@ -360,12 +433,14 @@ export async function cancelPublicBookingAction(payload: { bookingId: string; sa
 		return { error: "اطلاعات لازم برای لغو نوبت کامل نیست." };
 	}
 	try {
-		const result = await cancelBooking(payload.bookingId, {
+		const api = createApiClient();
+		await api.client.cancel(payload.bookingId, {
 			salonId: payload.salonId,
 			bookingCode: payload.bookingCode.trim(),
 			customerPhone: payload.customerPhone.trim(),
 			reason: "لغو توسط مشتری",
-		});
+		} as Parameters<Client["cancel"]>[1]);
+		const result = api.getResponseBody<{ bookingId: string; status: string }>();
 		return { success: result.status };
 	} catch (error) {
 		return { error: error instanceof Error ? error.message : "لغو نوبت انجام نشد." };
@@ -415,12 +490,12 @@ export async function saveMyScheduleAction(formData: FormData): Promise<ActionRe
 	const isBookable = formData.get("isBookable") === "on";
 	if (isBookable && !offerings.length) return { error: "برای فعال بودن امکان رزرو، دست‌کم یک خدمت انتخاب کنید." };
 	try {
-		await setMySalonSchedule(context.accessToken, context.salonId, {
+		await createApiClient(context.accessToken).client.setMySchedule(context.salonId, {
 			isBookable,
 			acceptsOnline: formData.get("acceptsOnline") === "on",
 			workingHours,
 			offerings,
-		});
+		} as Parameters<Client["setMySchedule"]>[1]);
 		revalidatePath("/");
 		return { success: "برنامهٔ کاری و خدمات شما ذخیره شد." };
 	} catch (error) {
@@ -432,7 +507,9 @@ export async function getStaffTimeOffAction(staffMembershipId: string): Promise<
 	const context = readSalonContext();
 	if ("error" in context) return context;
 	try {
-		return { data: await getStaffTimeOff(context.accessToken, context.salonId, staffMembershipId) };
+		const api = createApiClient(context.accessToken);
+		await api.client.getStaffTimeOff(context.salonId, staffMembershipId);
+		return { data: api.getResponseBody<StaffTimeOff[]>() };
 	} catch (error) {
 		return { error: error instanceof Error ? error.message : "دریافت مرخصی‌ها انجام نشد." };
 	}
@@ -442,7 +519,11 @@ export async function deleteTimeOffAction(formData: FormData): Promise<ActionRes
 	const context = readSalonContext();
 	if ("error" in context) return context;
 	try {
-		await deleteStaffTimeOff(context.accessToken, context.salonId, text(formData, "staffMembershipId"), text(formData, "timeOffId"));
+		await createApiClient(context.accessToken).client.deleteStaffTimeOff(
+			context.salonId,
+			text(formData, "staffMembershipId"),
+			text(formData, "timeOffId"),
+		);
 		revalidatePath("/");
 		return { success: "مرخصی حذف شد." };
 	} catch (error) {
@@ -454,7 +535,9 @@ export async function getBookingPaymentHistoryAction(bookingId: string): Promise
 	const context = readSalonContext();
 	if ("error" in context) return context;
 	try {
-		return { data: await getBookingPaymentHistory(context.accessToken, bookingId, context.salonId) };
+		const api = createApiClient(context.accessToken);
+		await api.client.getPaymentHistory(bookingId, context.salonId);
+		return { data: api.getResponseBody<BookingPaymentHistory>() };
 	} catch (error) {
 		return { error: error instanceof Error ? error.message : "دریافت سوابق پرداخت انجام نشد." };
 	}
@@ -464,12 +547,12 @@ export async function cancelBookingAction(formData: FormData): Promise<ActionRes
 	const context = readSalonContext();
 	if ("error" in context) return context;
 	try {
-		await cancelBooking(text(formData, "bookingId"), {
+		await createApiClient(context.accessToken).client.cancel(text(formData, "bookingId"), {
 			salonId: context.salonId,
 			bookingCode: text(formData, "bookingCode"),
 			customerPhone: text(formData, "customerPhone"),
 			reason: "لغو از پنل سالن",
-		});
+		} as Parameters<Client["cancel"]>[1]);
 		revalidatePath("/");
 		return { success: "رزرو لغو شد." };
 	} catch (error) {
@@ -483,13 +566,12 @@ export async function registerPaymentAction(formData: FormData): Promise<ActionR
 	const amount = number(formData, "amount");
 	if (amount <= 0) return { error: "مبلغ پرداخت باید بیشتر از صفر باشد." };
 	try {
-		await registerBookingPayment(context.accessToken, text(formData, "bookingId"), {
-			salonId: context.salonId,
+		await createApiClient(context.accessToken).client.registerManualPayment(text(formData, "bookingId"), {
 			idempotencyKey: crypto.randomUUID(),
 			amount,
 			currency: text(formData, "currency"),
 			reference: optional(formData, "reference"),
-		});
+		} as Parameters<Client["registerManualPayment"]>[1]);
 		revalidatePath("/");
 		return { success: "پرداخت ثبت شد." };
 	} catch (error) {
@@ -501,11 +583,11 @@ export async function createClosureAction(formData: FormData): Promise<ActionRes
 	const context = readSalonContext();
 	if ("error" in context) return context;
 	try {
-		await createSalonClosure(context.accessToken, context.salonId, {
+		await createApiClient(context.accessToken).client.createClosure(context.salonId, {
 			startsAt: text(formData, "startsAt"),
 			endsAt: text(formData, "endsAt"),
 			reason: optional(formData, "reason") ?? undefined,
-		});
+		} as unknown as Parameters<Client["createClosure"]>[1]);
 		revalidatePath("/");
 		return { success: "تعطیلی سالن ثبت شد." };
 	} catch (error) {
@@ -517,7 +599,7 @@ export async function deleteClosureAction(formData: FormData): Promise<ActionRes
 	const context = readSalonContext();
 	if ("error" in context) return context;
 	try {
-		await deleteSalonClosure(context.accessToken, context.salonId, text(formData, "closureId"));
+		await createApiClient(context.accessToken).client.deleteClosure(context.salonId, text(formData, "closureId"));
 		revalidatePath("/");
 		return { success: "تعطیلی حذف شد." };
 	} catch (error) {
@@ -529,11 +611,11 @@ export async function createTimeOffAction(formData: FormData): Promise<ActionRes
 	const context = readSalonContext();
 	if ("error" in context) return context;
 	try {
-		await createStaffTimeOff(context.accessToken, context.salonId, text(formData, "staffMembershipId"), {
+		await createApiClient(context.accessToken).client.createStaffTimeOff(context.salonId, text(formData, "staffMembershipId"), {
 			startsAt: text(formData, "startsAt"),
 			endsAt: text(formData, "endsAt"),
 			reason: optional(formData, "reason") ?? undefined,
-		});
+		} as unknown as Parameters<Client["createStaffTimeOff"]>[2]);
 		revalidatePath("/");
 		return { success: "مرخصی پرسنل ثبت شد." };
 	} catch (error) {

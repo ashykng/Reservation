@@ -32,14 +32,17 @@ import {
 import { ActionForm } from "@/app/_components/action-form";
 import { BookingComposer } from "@/app/_components/booking-composer";
 import { PaymentHistory } from "@/app/_components/payment-history";
+import { ProvinceCityFields } from "@/app/_components/reference-fields";
 import { signOut } from "@/app/(auth)/actions";
-import type { BusinessHour, SalonCalendarBooking, SalonClosure, SalonService, SalonSetup, SalonStaff, StaffTimeOff } from "@/src/api/backend-client";
+import type { BusinessHour, Province, SalonCalendarBooking, SalonClosure, SalonService, SalonSetup, SalonStaff, StaffTimeOff, WeekdayOption } from "@/src/api/types";
 
 type DashboardProps = {
 	setup: SalonSetup;
 	appointments: SalonCalendarBooking[];
 	closures: SalonClosure[];
 	timeOff: StaffTimeOff[];
+	provinces: Province[];
+	weekdays: WeekdayOption[];
 };
 
 const navigation = [
@@ -53,7 +56,7 @@ const navigation = [
 
 type SectionId = (typeof navigation)[number]["id"];
 
-export function SalonDashboard({ setup, appointments, closures, timeOff }: DashboardProps) {
+export function SalonDashboard({ setup, appointments, closures, timeOff, provinces, weekdays }: DashboardProps) {
 	const [section, setSection] = useState<SectionId>("overview");
 	const activeAppointments = appointments.filter((appointment) => appointment.status.toLowerCase() === "confirmed");
 	const upcoming = activeAppointments.filter((appointment) => new Date(appointment.startsAt).getTime() >= Date.now());
@@ -100,9 +103,9 @@ export function SalonDashboard({ setup, appointments, closures, timeOff }: Dashb
 					{section === "overview" && <Overview setup={setup} appointments={activeAppointments} closures={closures} todayCount={todayCount} onNavigate={setSection} />}
 					{section === "appointments" && <Appointments setup={setup} appointments={appointments} />}
 					{section === "services" && <Services setup={setup} />}
-					{section === "team" && <Team setup={setup} />}
+					{section === "team" && <Team setup={setup} weekdays={weekdays} />}
 					{section === "schedule" && <Schedule setup={setup} closures={closures} timeOff={timeOff} />}
-					{section === "settings" && <Settings setup={setup} />}
+					{section === "settings" && <Settings setup={setup} provinces={provinces} weekdays={weekdays} />}
 				</main>
 			</div>
 		</div>
@@ -192,16 +195,16 @@ function ServiceEditor({ service, staff, currency }: { service: SalonService; st
 	</div>;
 }
 
-function Team({ setup }: { setup: SalonSetup }) {
+function Team({ setup, weekdays }: { setup: SalonSetup; weekdays: WeekdayOption[] }) {
 	return <div className="grid gap-6 xl:grid-cols-[1fr_.85fr]">
 		<section className="panel-card"><div className="mb-5 flex items-center justify-between"><div><h2 className="section-title">تیم سالن</h2><p className="mt-1 text-sm text-slate-500">مدیریت پروفایل و امکان پذیرش نوبت</p></div><span className="rounded-full bg-rose-50 px-3 py-1 text-sm text-[#8d4b68]">{setup.staff.length} نفر</span></div>
 			{setup.staff.length ? <div className="space-y-4">{setup.staff.map((staff) => <div className="rounded-2xl border border-slate-100 p-4" key={staff.membershipId}><div className="mb-4 flex items-center gap-3"><div className="grid size-11 place-items-center rounded-full bg-rose-100 font-bold text-[#8d4b68]">{(staff.publicName || staff.fullName).slice(0, 1)}</div><div className="min-w-0 flex-1"><h3 className="font-bold">{staff.publicName || staff.fullName}</h3><p className="truncate text-xs text-slate-500">{staff.position || "همکار سالن"} · {staff.email || "بدون ایمیل"}</p></div><span className={`rounded-full px-2 py-1 text-xs ${staff.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{staff.isActive ? "فعال" : "غیرفعال"}</span></div>
 					<ActionForm action={updateStaffAction} className="grid gap-3 sm:grid-cols-[1fr_1.5fr_auto] sm:items-end"><input name="staffMembershipId" type="hidden" value={staff.membershipId} /><Field label="نام نمایشی"><input className="field" defaultValue={staff.publicName ?? ""} name="publicName" /></Field><Field label="معرفی کوتاه"><input className="field" defaultValue={staff.biography ?? ""} name="biography" /></Field><div className="flex flex-wrap gap-3 text-xs"><Toggle label="فعال" name="isActive" checked={staff.isActive} /><Toggle label="قابل رزرو" name="isBookable" checked={staff.isBookable} /><Toggle label="رزرو آنلاین" name="acceptsOnline" checked={staff.acceptsOnline} /><button className="secondary-button" type="submit">ذخیره</button></div></ActionForm>
-					<p className="mt-3 text-xs text-slate-400">ساعات کاری: {staff.workingHours.length ? staff.workingHours.map((hour) => `${weekdayLabel(hour.weekday)} ${hour.startsAt.slice(0, 5)}–${hour.endsAt.slice(0, 5)}`).join("، ") : "ثبت نشده"}</p>
+					<p className="mt-3 text-xs text-slate-400">ساعات کاری: {staff.workingHours.length ? staff.workingHours.map((hour) => `${weekdayLabel(hour.weekday, weekdays)} ${hour.startsAt.slice(0, 5)}–${hour.endsAt.slice(0, 5)}`).join("، ") : "ثبت نشده"}</p>
 				</div>)}</div> : <EmptyState title="هنوز همکاری اضافه نشده" text="برای اضافه‌کردن همکار، حساب کاربری او باید از قبل ساخته شده باشد." />}
 		</section>
 		<section className="panel-card"><h2 className="section-title">دعوت همکار به سالن</h2><p className="mb-5 mt-1 text-sm leading-6 text-slate-500">همکار باید قبلاً با همین ایمیل در سامانه ثبت‌نام کرده باشد.</p>
-			<ActionForm action={addSalonStaffAction} resetOnSuccess className="space-y-4"><div className="grid gap-3 sm:grid-cols-2"><Field label="نام و نام خانوادگی"><input className="field" name="fullName" required /></Field><Field label="ایمیل حساب کاربری"><input className="field text-left" dir="ltr" name="email" required type="email" /></Field><Field label="شمارهٔ تماس"><input className="field text-left" dir="ltr" name="phone" /></Field><Field label="عنوان شغلی"><input className="field" name="positionName" placeholder="آرایشگر، ناخن‌کار..." required /></Field><Field label="نام نمایشی"><input className="field" name="publicName" /></Field><Field label="معرفی کوتاه"><input className="field" name="biography" /></Field></div><div className="flex flex-wrap gap-3 text-sm"><Toggle label="دسترسی مدیریت" name="canManage" /><span className="text-xs leading-6 text-slate-500">همکار به‌صورت پیش‌فرض قابل رزرو آنلاین است.</span></div><div className="grid gap-3 sm:grid-cols-2"><Field label="شروع ساعت کاری"><input className="field text-left" defaultValue="09:00" dir="ltr" name="startsAt" required type="time" /></Field><Field label="پایان ساعت کاری"><input className="field text-left" defaultValue="18:00" dir="ltr" name="endsAt" required type="time" /></Field></div><Field label="روزهای کاری"><WeekdayChecks name="workingDays" /></Field><button className="primary-button w-full" type="submit">افزودن به تیم</button></ActionForm>
+			<ActionForm action={addSalonStaffAction} resetOnSuccess className="space-y-4"><div className="grid gap-3 sm:grid-cols-2"><Field label="نام و نام خانوادگی"><input className="field" name="fullName" required /></Field><Field label="ایمیل حساب کاربری"><input className="field text-left" dir="ltr" name="email" required type="email" /></Field><Field label="شمارهٔ تماس"><input className="field text-left" dir="ltr" name="phone" /></Field><Field label="عنوان شغلی"><input className="field" name="positionName" placeholder="آرایشگر، ناخن‌کار..." required /></Field><Field label="نام نمایشی"><input className="field" name="publicName" /></Field><Field label="معرفی کوتاه"><input className="field" name="biography" /></Field></div><div className="flex flex-wrap gap-3 text-sm"><Toggle label="دسترسی مدیریت" name="canManage" /><span className="text-xs leading-6 text-slate-500">همکار به‌صورت پیش‌فرض قابل رزرو آنلاین است.</span></div><div className="grid gap-3 sm:grid-cols-2"><Field label="شروع ساعت کاری"><input className="field text-left" defaultValue="09:00" dir="ltr" name="startsAt" required type="time" /></Field><Field label="پایان ساعت کاری"><input className="field text-left" defaultValue="18:00" dir="ltr" name="endsAt" required type="time" /></Field></div><Field label="روزهای کاری"><WeekdayChecks name="workingDays" weekdays={weekdays} /></Field><button className="primary-button w-full" type="submit">افزودن به تیم</button></ActionForm>
 		</section>
 	</div>;
 }
@@ -216,13 +219,13 @@ function Schedule({ setup, closures, timeOff }: { setup: SalonSetup; closures: S
 	</div>;
 }
 
-function Settings({ setup }: { setup: SalonSetup }) {
+function Settings({ setup, provinces, weekdays }: { setup: SalonSetup; provinces: Province[]; weekdays: WeekdayOption[] }) {
 	const { salon, bookingSettings } = setup;
 	const [businessHours, setBusinessHours] = useState(setup.businessHours);
 	return <div className="grid gap-6 xl:grid-cols-[1fr_.65fr]">
 		<section className="panel-card"><h2 className="section-title">مشخصات و سیاست‌های رزرو</h2><p className="mb-6 mt-1 text-sm text-slate-500">این موارد روی زمان‌بندی و نمایش اطلاعات سالن تأثیر می‌گذارند.</p>
-			<ActionForm action={updateSalonAction} className="space-y-5"><input name="businessHours" type="hidden" value={JSON.stringify(businessHours)} /><div className="grid gap-4 sm:grid-cols-2"><Field label="نام سالن"><input className="field" defaultValue={salon.name} name="name" required /></Field><Field label="شناسهٔ کوتاه"><input className="field text-left" defaultValue={salon.slug} dir="ltr" name="slug" required /></Field><Field label="شهر"><input className="field" defaultValue={salon.city ?? ""} name="city" /></Field><Field label="تلفن"><input className="field text-left" defaultValue={salon.phone ?? ""} dir="ltr" name="phone" /></Field><Field label="ایمیل"><input className="field text-left" defaultValue={salon.email ?? ""} dir="ltr" name="email" type="email" /></Field><Field label="منطقهٔ زمانی"><input className="field text-left" defaultValue={salon.timezone} dir="ltr" name="timezone" required /></Field><Field label="نشانی"><input className="field" defaultValue={salon.address ?? ""} name="address" /></Field><Field label="کد کشور"><input className="field text-left" defaultValue={salon.countryCode ?? ""} dir="ltr" maxLength={2} name="countryCode" /></Field><Field label="کد پستی"><input className="field text-left" defaultValue={salon.postalCode ?? ""} dir="ltr" name="postalCode" /></Field><Field label="واحد پول"><input className="field text-left" defaultValue={bookingSettings.currency} dir="ltr" maxLength={3} name="currency" required /></Field></div>
-				<div className="rounded-2xl bg-slate-50 p-4"><h3 className="mb-3 font-semibold">ساعات کاری سالن</h3><BusinessHoursEditor hours={businessHours} onChange={setBusinessHours} /></div>
+			<ActionForm action={updateSalonAction} className="space-y-5"><input name="businessHours" type="hidden" value={JSON.stringify(businessHours)} /><div className="grid gap-4 sm:grid-cols-2"><Field label="نام سالن"><input className="field" defaultValue={salon.name} name="name" required /></Field><Field label="شناسهٔ کوتاه"><input className="field text-left" defaultValue={salon.slug} dir="ltr" name="slug" required /></Field><ProvinceCityFields initialCity={salon.city} provinces={provinces} /><Field label="تلفن"><input className="field text-left" defaultValue={salon.phone ?? ""} dir="ltr" name="phone" /></Field><Field label="ایمیل"><input className="field text-left" defaultValue={salon.email ?? ""} dir="ltr" name="email" type="email" /></Field><Field label="منطقهٔ زمانی"><input className="field text-left" defaultValue={salon.timezone} dir="ltr" name="timezone" required /></Field><Field label="نشانی"><input className="field" defaultValue={salon.address ?? ""} name="address" /></Field><Field label="کد کشور"><input className="field text-left" defaultValue={salon.countryCode ?? ""} dir="ltr" maxLength={2} name="countryCode" /></Field><Field label="کد پستی"><input className="field text-left" defaultValue={salon.postalCode ?? ""} dir="ltr" name="postalCode" /></Field><Field label="واحد پول"><input className="field text-left" defaultValue={bookingSettings.currency} dir="ltr" maxLength={3} name="currency" required /></Field></div>
+				<div className="rounded-2xl bg-slate-50 p-4"><h3 className="mb-3 font-semibold">ساعات کاری سالن</h3><BusinessHoursEditor hours={businessHours} onChange={setBusinessHours} weekdays={weekdays} /></div>
 				<div className="grid gap-4 sm:grid-cols-2"><Field label="بیعانهٔ پیش‌فرض"><input className="field text-left" defaultValue={bookingSettings.depositValue} dir="ltr" min="0" name="depositValue" type="number" /></Field><Field label="حداکثر روز رزرو آینده"><input className="field text-left" defaultValue={bookingSettings.maxAdvanceDays} dir="ltr" min="1" name="maxAdvanceDays" type="number" /></Field><Field label="حداقل زمان قبل از نوبت (دقیقه)"><input className="field text-left" defaultValue={bookingSettings.minAdvanceMinutes} dir="ltr" min="0" name="minAdvanceMinutes" type="number" /></Field><Field label="مهلت لغو قبل از نوبت (دقیقه)"><input className="field text-left" defaultValue={bookingSettings.cancellationCutoffMinutes} dir="ltr" min="0" name="cancellationCutoffMinutes" type="number" /></Field></div>
 				<div className="flex flex-wrap gap-x-6 gap-y-3"><Toggle label="سالن فعال" name="isActive" checked={salon.isActive} /><Toggle label="رزرو آنلاین" name="allowOnlineBooking" checked={bookingSettings.allowOnlineBooking} /><Toggle label="امکان لغو توسط مشتری" name="allowCustomerCancellation" checked={bookingSettings.allowCustomerCancellation} /></div><button className="primary-button" type="submit">ذخیرهٔ تنظیمات</button>
 			</ActionForm>
@@ -268,8 +271,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 	return <div className="grid gap-2 text-sm font-medium text-slate-700"><span>{label}</span>{children}</div>;
 }
 
-function BusinessHoursEditor({ hours, onChange }: { hours: BusinessHour[]; onChange: (hours: BusinessHour[]) => void }) {
-	return <div className="space-y-2">{weekDays.map((day) => {
+function BusinessHoursEditor({ hours, onChange, weekdays }: { hours: BusinessHour[]; onChange: (hours: BusinessHour[]) => void; weekdays: WeekdayOption[] }) {
+	return <div className="space-y-2">{weekdays.map((day) => {
 		const current = hours.find((item) => item.weekday === day.value);
 		return <div className="grid gap-2 rounded-xl bg-white p-3 sm:grid-cols-[1fr_1fr_1fr] sm:items-center" key={day.value}>
 			<label className="flex items-center gap-2 text-sm"><input className="accent-[#8d4b68]" checked={Boolean(current)} onChange={(event) => onChange(event.target.checked ? [...hours, { weekday: day.value, opensAt: "09:00:00", closesAt: "18:00:00" }].sort((a, b) => a.weekday - b.weekday) : hours.filter((item) => item.weekday !== day.value))} type="checkbox" />{day.label}</label>
@@ -282,8 +285,8 @@ function Toggle({ label, name, checked }: { label: string; name: string; checked
 	return <label className="inline-flex items-center gap-2 text-sm text-slate-600"><input className="size-4 accent-[#8d4b68]" defaultChecked={checked} name={name} type="checkbox" />{label}</label>;
 }
 
-function WeekdayChecks({ name }: { name: string }) {
-	return <div className="flex flex-wrap gap-2">{weekDays.map((day) => <label className="flex cursor-pointer items-center gap-2 rounded-full bg-slate-50 px-3 py-2 text-xs" key={day.value}><input className="accent-[#8d4b68]" defaultChecked={day.value !== 5} name={name} type="checkbox" value={day.value} />{day.label}</label>)}</div>;
+function WeekdayChecks({ name, weekdays }: { name: string; weekdays: WeekdayOption[] }) {
+	return <div className="flex flex-wrap gap-2">{weekdays.map((day) => <label className="flex cursor-pointer items-center gap-2 rounded-full bg-slate-50 px-3 py-2 text-xs" key={day.value}><input className="accent-[#8d4b68]" defaultChecked={day.value !== 5} name={name} type="checkbox" value={day.value} />{day.label}</label>)}</div>;
 }
 
 function EmptyState({ title, text }: { title: string; text: string }) {
@@ -314,11 +317,6 @@ function dateKey(value: string, timezone: string) {
 	return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: timezone }).format(new Date(value));
 }
 
-function weekdayLabel(value: number) {
-	return weekDays.find((day) => day.value === value)?.label ?? "";
+function weekdayLabel(value: number, weekdays: WeekdayOption[]) {
+	return weekdays.find((day) => day.value === value)?.label ?? "";
 }
-
-const weekDays = [
-	{ value: 6, label: "شنبه" }, { value: 0, label: "یکشنبه" }, { value: 1, label: "دوشنبه" },
-	{ value: 2, label: "سه‌شنبه" }, { value: 3, label: "چهارشنبه" }, { value: 4, label: "پنجشنبه" }, { value: 5, label: "جمعه" },
-];
