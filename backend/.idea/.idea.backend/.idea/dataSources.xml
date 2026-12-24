@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourceManagerImpl" format="xml" multifile-model="true">
-    <data-source source="LOCAL" name="postgres" uuid="f63d2544-aa8c-4622-a0ae-22fa0a0a24c7">
+    <data-source source="LOCAL" name="postgres" uuid="91cd4c14-d728-4af0-aa73-294acc113c5b">
       <driver-ref>postgresql</driver-ref>
       <synchronize>true</synchronize>
       <jdbc-driver>org.postgresql.Driver</jdbc-driver>
-      <jdbc-url>jdbc:postgresql://localhost:10539/?password=xqKgd3C%21V9QU%7D%28k%21r%7BRKtc&amp;user=kCwgRBjffV</jdbc-url>
+      <jdbc-url>jdbc:postgresql://localhost:24056/?password=rzwdeYQuGK%7Dd%7D*V*Z%7BVNmN&amp;user=xkHuAsdUvX</jdbc-url>
       <jdbc-additional-properties>
         <property name="aspireResourceId" value="postgres-3817cc5c" />
       </jdbc-additional-properties>

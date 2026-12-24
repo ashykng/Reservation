@@ -33,6 +33,10 @@ dotnet run --project ./src/AppHost
 
 The Aspire dashboard will open automatically, showing the application URLs and logs.
 
+## API Gateway
+
+Aspire runs a YARP-based API gateway as the public entry point for backend requests. The gateway forwards requests to the Web API using Aspire service discovery, preserving paths such as `/api/bookings` and `/scalar`. The frontend receives the gateway URL through `BACKEND_API_URL`; the Web API itself is kept internal to the Aspire application.
+
 ## Booking API
 
 The public booking flow exposes the earliest available slot, creates a confirmed booking, and allows customers to cancel with their booking code and phone number.

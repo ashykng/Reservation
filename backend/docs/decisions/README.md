@@ -11,4 +11,5 @@ An ADR captures a significant architectural decision: the context that led to it
 | [ADR-003](ADR-003-MediatR-Contracts-In-Domain.md) | MediatR.Contracts Reference in Domain | 2026-03-16 | Accepted |
 | [ADR-004](ADR-004-Staff-Based-Booking-Scheduling.md) | Staff-Based Booking Scheduling and Deposit Expiration | 2026-12-23 | Accepted |
 | [ADR-005](ADR-005-Identity-And-Salon-Management.md) | Identity Linking and Salon Management | 2026-12-23 | Accepted |
+| [ADR-006](ADR-006-YARP-API-Gateway.md) | YARP API Gateway as Public Entry Point | 2026-12-24 | Accepted |
 

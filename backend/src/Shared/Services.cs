@@ -15,6 +15,11 @@ public static class Services
     public const string WebApi = "webapi";
 
     /// <summary>
+    /// The public entry point for API requests.
+    /// </summary>
+    public const string ApiGateway = "gateway";
+
+    /// <summary>
     /// The name of the Database Server service.
     /// This service is responsible for hosting the database server (e.g., PostgreSQL, SQL Server, or SQLite).
     /// </summary>

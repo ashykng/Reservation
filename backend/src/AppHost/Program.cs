@@ -14,6 +14,17 @@ var databaseServer = builder
 var web = builder.AddProject<Projects.Web>(Services.WebApi)
     .WithReference(databaseServer)
     .WaitFor(databaseServer)
+    .WithAspNetCoreEnvironment();
+
+if (builder.ExecutionContext.IsRunMode)
+{
+    var redis = builder.AddRedis(Services.Redis);
+    web.WithReference(redis).WaitFor(redis);
+}
+
+var gateway = builder.AddProject<Projects.Gateway>(Services.ApiGateway)
+    .WithReference(web)
+    .WaitFor(web)
     .WithExternalHttpEndpoints()
     .WithAspNetCoreEnvironment()
     .WithUrlForEndpoint("http", url =>
@@ -22,17 +33,11 @@ var web = builder.AddProject<Projects.Web>(Services.WebApi)
         url.Url = "/scalar";
     });
 
-if (builder.ExecutionContext.IsRunMode)
-{
-    var redis = builder.AddRedis(Services.Redis);
-    web.WithReference(redis).WaitFor(redis);
-}
-
 builder.AddJavaScriptApp(Services.WebFrontend, "../../../frontend", "dev")
     .WithHttpEndpoint(env: "PORT")
-    .WithReference(web)
-    .WithEnvironment("BACKEND_API_URL", web.GetEndpoint("http"))
-    .WaitFor(web)
+    .WithReference(gateway)
+    .WithEnvironment("BACKEND_API_URL", gateway.GetEndpoint("http"))
+    .WaitFor(gateway)
     .WithExternalHttpEndpoints();
 
 builder.Build().Run();
