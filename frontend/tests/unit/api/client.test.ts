@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BackendApiError, createApiClient } from "@/src/api/api-client";
 import type { Client } from "@/src/api/client";
-import type { AccessTokenResponse, BookingAvailability, SalonSetup } from "@/src/api/types";
+import type { AccessTokenResponse, BookingAvailability, SalonSetup, StaffMySchedule } from "@/src/api/types";
 
 describe("generated API client usage", () => {
 	const fetchMock = vi.fn();
@@ -19,13 +19,11 @@ describe("generated API client usage", () => {
 	});
 
 	it("registers and logs in through generated Client methods", async () => {
-		fetchMock
-			.mockResolvedValueOnce(new Response(null, { status: 200 }))
-			.mockResolvedValueOnce(
-				new Response(JSON.stringify({ tokenType: "Bearer", accessToken: "access-token", expiresIn: 3600, refreshToken: "refresh-token" }), {
-					status: 200,
-				}),
-			);
+		fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 })).mockResolvedValueOnce(
+			new Response(JSON.stringify({ tokenType: "Bearer", accessToken: "access-token", expiresIn: 3600, refreshToken: "refresh-token" }), {
+				status: 200,
+			}),
+		);
 		const registerApi = createApiClient();
 		await registerApi.client.register({ email: "person@example.com", password: "password" } as Parameters<Client["register"]>[0]);
 		const loginApi = createApiClient();
@@ -91,6 +89,23 @@ describe("generated API client usage", () => {
 		expect(fetchMock.mock.calls[0][0]).toBe("https://backend.example.test/api/bookings/availability");
 	});
 
+	it("loads the staff member's saved schedule and service offerings", async () => {
+		const schedule: StaffMySchedule = {
+			isBookable: true,
+			acceptsOnline: true,
+			workingHours: [{ weekday: 1, startsAt: "10:00:00", endsAt: "17:00:00" }],
+			offerings: [{ serviceId: "service-id", durationMinutes: 45, priceAmount: 125, bufferBeforeMinutes: 5, bufferAfterMinutes: 10 }],
+		};
+		fetchMock.mockResolvedValue(new Response(JSON.stringify(schedule), { status: 200 }));
+		const api = createApiClient("staff-access-token");
+
+		await api.client.getMySchedule("salon-id");
+
+		expect(api.getResponseBody<StaffMySchedule>()).toEqual(schedule);
+		expect(fetchMock.mock.calls[0][0]).toBe("https://backend.example.test/api/salons/salon-id/staff/me/schedule");
+		expect(fetchMock.mock.calls[0][1].headers.get("authorization")).toBe("Bearer staff-access-token");
+	});
+
 	it("exposes backend errors with status and a useful response message", async () => {
 		fetchMock.mockResolvedValue(new Response(JSON.stringify({ title: "Unauthorized" }), { status: 401 }));
 
@@ -99,5 +114,22 @@ describe("generated API client usage", () => {
 			message: "Unauthorized",
 			status: 401,
 		} satisfies Partial<BackendApiError>);
+	});
+
+	it("prefers validation details over the generic ProblemDetails title", async () => {
+		fetchMock.mockResolvedValue(
+			new Response(
+				JSON.stringify({ title: "One or more validation errors occurred.", errors: { Slug: ["This salon slug is already in use."] } }),
+				{
+					status: 400,
+				},
+			),
+		);
+
+		await expect(createApiClient().client.createSalon({ name: "Test salon" } as Parameters<Client["createSalon"]>[0])).rejects.toMatchObject({
+			name: "BackendApiError",
+			message: "This salon slug is already in use.",
+			status: 400,
+		});
 	});
 });

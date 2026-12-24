@@ -86,7 +86,7 @@ function getErrorMessage(body: string, status: number) {
 		const validationMessage = Object.values(details.errors ?? {})
 			.flat()
 			.join(" ");
-		message = details.detail ?? details.title ?? (validationMessage || message);
+		message = validationMessage || details.detail || details.title || message;
 	} catch {
 		message = body;
 	}

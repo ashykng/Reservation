@@ -1,16 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourceManagerImpl" format="xml" multifile-model="true">
-    <data-source source="LOCAL" name="redis" uuid="bc180059-f910-4812-be3e-e436ed1aae01">
-      <driver-ref>redis</driver-ref>
-      <synchronize>true</synchronize>
-      <jdbc-driver>jdbc.RedisDriver</jdbc-driver>
-      <jdbc-url>jdbc:redis://41BnxTP4tWxHuhx1rTbPb9@localhost:52342?ssl=true</jdbc-url>
-      <jdbc-additional-properties>
-        <property name="aspireResourceId" value="redis-fhyqszdf" />
-      </jdbc-additional-properties>
-      <working-dir>$ProjectFileDir$</working-dir>
-    </data-source>
     <data-source source="LOCAL" name="postgres" uuid="f63d2544-aa8c-4622-a0ae-22fa0a0a24c7">
       <driver-ref>postgresql</driver-ref>
       <synchronize>true</synchronize>

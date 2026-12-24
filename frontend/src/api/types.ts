@@ -29,6 +29,12 @@ export type StaffService = {
 	bufferAfterMinutes: number;
 };
 export type StaffOffering = Omit<StaffService, "staffMembershipId"> & { serviceId: string };
+export type StaffMySchedule = {
+	isBookable: boolean;
+	acceptsOnline: boolean;
+	workingHours: StaffWorkingHour[];
+	offerings: StaffOffering[];
+};
 
 export type SalonStaff = {
 	membershipId: string;

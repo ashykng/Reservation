@@ -77,6 +77,12 @@ public sealed record SalonServiceCatalogItem(
     decimal DefaultPriceAmount,
     decimal? DepositValue);
 
+public sealed record StaffMyScheduleResponse(
+    bool IsBookable,
+    bool AcceptsOnline,
+    IReadOnlyList<StaffWorkingHourInput> WorkingHours,
+    IReadOnlyList<StaffOfferingInput> Offerings);
+
 public sealed record SalonSetupResponse(
     SalonProfileResponse Salon,
     SalonBookingSettingsResponse BookingSettings,

@@ -15,7 +15,13 @@ public sealed class @CreateBookingCommandHandler(
     TimeProvider timeProvider)
     : IRequestHandler<CreateBookingCommand, BookingReceipt>
 {
-    public async Task<BookingReceipt> Handle(CreateBookingCommand request, CancellationToken cancellationToken)
+    public Task<BookingReceipt> Handle(CreateBookingCommand request, CancellationToken cancellationToken)
+    {
+        var executionStrategy = context.Database.CreateExecutionStrategy();
+        return executionStrategy.ExecuteAsync(() => CreateBookingAsync(request, cancellationToken));
+    }
+
+    private async Task<BookingReceipt> CreateBookingAsync(CreateBookingCommand request, CancellationToken cancellationToken)
     {
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         await concurrencyLock.AcquireSalonLockAsync(request.SalonId, cancellationToken);

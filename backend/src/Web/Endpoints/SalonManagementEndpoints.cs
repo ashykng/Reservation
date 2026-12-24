@@ -8,6 +8,7 @@ using backend.Application.Salons.Queries.GetSalonCalendar;
 using backend.Application.Salons.Queries.GetSalonClosures;
 using backend.Application.Salons.Queries.GetSalonSetup;
 using backend.Application.Salons.Queries.GetSalonServiceCatalog;
+using backend.Application.Salons.Queries.GetMySalonSchedule;
 using backend.Application.Salons.Queries.GetPublicSalonCatalog;
 using backend.Application.Salons.Queries.GetPublicSalons;
 using backend.Application.Salons.Queries.GetStaffTimeOff;
@@ -30,6 +31,7 @@ public sealed class SalonManagementEndpoints : IEndpointGroup
         groupBuilder.MapPost(CreateService, "{salonId:guid}/services");
         groupBuilder.MapPut(UpdateService, "{salonId:guid}/services/{serviceId:guid}");
         groupBuilder.MapPut(SetMySchedule, "{salonId:guid}/staff/me/schedule");
+        groupBuilder.MapGet(GetMySchedule, "{salonId:guid}/staff/me/schedule");
         groupBuilder.MapGet(GetServiceCatalog, "{salonId:guid}/services");
         groupBuilder.MapGet(GetCalendar, "{salonId:guid}/bookings");
         groupBuilder.MapPut(UpdateStaff, "{salonId:guid}/staff/{staffMembershipId:guid}");
@@ -97,6 +99,15 @@ public sealed class SalonManagementEndpoints : IEndpointGroup
     {
         var membershipId = await sender.Send(command with { SalonId = salonId }, cancellationToken);
         return Results.Ok(new { membershipId });
+    }
+
+    public static async Task<IResult> GetMySchedule(
+        ISender sender,
+        Guid salonId,
+        CancellationToken cancellationToken)
+    {
+        var schedule = await sender.Send(new GetMySalonScheduleQuery(salonId), cancellationToken);
+        return Results.Ok(schedule);
     }
 
     public static async Task<IResult> GetServiceCatalog(

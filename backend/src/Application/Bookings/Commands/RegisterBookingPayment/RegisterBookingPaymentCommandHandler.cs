@@ -16,6 +16,12 @@ public sealed class RegisterBookingPaymentCommandHandler(
     public async Task<BookingPaymentReceipt> Handle(RegisterBookingPaymentCommand request, CancellationToken cancellationToken)
     {
         await access.EnsureMemberAsync(request.SalonId, cancellationToken);
+        var executionStrategy = context.Database.CreateExecutionStrategy();
+        return await executionStrategy.ExecuteAsync(() => RegisterPaymentAsync(request, cancellationToken));
+    }
+
+    private async Task<BookingPaymentReceipt> RegisterPaymentAsync(RegisterBookingPaymentCommand request, CancellationToken cancellationToken)
+    {
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         await concurrencyLock.AcquireSalonLockAsync(request.SalonId, cancellationToken);
 
@@ -88,7 +94,7 @@ public sealed class RegisterBookingPaymentCommandHandler(
             ]);
         }
 
-        booking.payments.Add(new Payment
+        var payment = new Payment
         {
             id = Guid.NewGuid(),
             salon_id = request.SalonId,
@@ -102,7 +108,8 @@ public sealed class RegisterBookingPaymentCommandHandler(
             metadata = "{}",
             created_at = now,
             updated_at = now
-        });
+        };
+        context.payments.Add(payment);
 
         amountPaid += request.Amount;
         if (amountPaid >= booking.deposit_amount_due)
@@ -119,7 +126,7 @@ public sealed class RegisterBookingPaymentCommandHandler(
             amountPaid,
             booking.deposit_amount_due,
             amountPaid >= booking.deposit_amount_due,
-            ToReceipt(booking.payments.Single(payment => payment.idempotency_key == request.IdempotencyKey)));
+            ToReceipt(payment));
     }
 
     private static PaymentTransactionReceipt ToReceipt(Payment payment) => new(

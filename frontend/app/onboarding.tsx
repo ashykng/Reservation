@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Flower2, KeyRound, Sparkles } from "lucide-react";
 
 import { createSalonAction, connectSalonAction } from "@/app/actions";
+import { signOut } from "@/app/(auth)/actions";
 import { ActionForm } from "@/app/_components/action-form";
 import { ProvinceCityFields } from "@/app/_components/reference-fields";
 import type { Province, WeekdayOption } from "@/src/api/types";
@@ -22,12 +23,15 @@ export function SalonOnboarding({ provinces, weekdays }: { provinces: Province[]
 	return (
 		<main className="min-h-screen bg-[#faf7f8] px-4 py-10 md:px-8">
 			<div className="mx-auto max-w-5xl">
-				<header className="mb-10 flex items-center gap-3">
-					<div className="grid size-12 place-items-center rounded-2xl bg-[#8d4b68] text-white"><Flower2 size={25} /></div>
-					<div>
-						<p className="text-sm font-bold text-[#8d4b68]">نوبت‌بان</p>
-						<p className="text-xs text-slate-500">مدیریت هوشمند سالن زیبایی</p>
+				<header className="mb-10 flex items-center justify-between gap-3">
+					<div className="flex items-center gap-3">
+						<div className="grid size-12 place-items-center rounded-2xl bg-[#8d4b68] text-white"><Flower2 size={25} /></div>
+						<div>
+							<p className="text-sm font-bold text-[#8d4b68]">نوبت‌بان</p>
+							<p className="text-xs text-slate-500">مدیریت هوشمند سالن زیبایی</p>
+						</div>
 					</div>
+					<form action={signOut}><button className="secondary-button" type="submit">خروج از حساب</button></form>
 				</header>
 				<div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr]">
 					<section className="rounded-[2rem] bg-[#8d4b68] p-8 text-white md:p-10">

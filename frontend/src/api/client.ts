@@ -8,5211 +8,5196 @@
 // ReSharper disable InconsistentNaming
 
 export class Client {
-    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
-    private baseUrl: string;
-    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
-
-    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
-        this.http = http ? http : window as any;
-        this.baseUrl = baseUrl ?? "/";
-    }
-
-    /**
-     * @return OK
-     */
-    register(body: RegisterRequest): Promise<void> {
-        let url_ = this.baseUrl + "/api/identity/register";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processRegister(_response);
-        });
-    }
-
-    protected processRegister(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = HttpValidationProblemDetails.fromJS(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @param useCookies (optional) 
-     * @param useSessionCookies (optional) 
-     * @return OK
-     */
-    login(useCookies: boolean | undefined, useSessionCookies: boolean | undefined, body: LoginRequest): Promise<AccessTokenResponse> {
-        let url_ = this.baseUrl + "/api/identity/login?";
-        if (useCookies === null)
-            throw new globalThis.Error("The parameter 'useCookies' cannot be null.");
-        else if (useCookies !== undefined)
-            url_ += "useCookies=" + encodeURIComponent("" + useCookies) + "&";
-        if (useSessionCookies === null)
-            throw new globalThis.Error("The parameter 'useSessionCookies' cannot be null.");
-        else if (useSessionCookies !== undefined)
-            url_ += "useSessionCookies=" + encodeURIComponent("" + useSessionCookies) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processLogin(_response);
-        });
-    }
-
-    protected processLogin(response: Response): Promise<AccessTokenResponse> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = AccessTokenResponse.fromJS(resultData200);
-            return result200;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<AccessTokenResponse>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    refresh(body: RefreshRequest): Promise<AccessTokenResponse> {
-        let url_ = this.baseUrl + "/api/identity/refresh";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processRefresh(_response);
-        });
-    }
-
-    protected processRefresh(response: Response): Promise<AccessTokenResponse> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = AccessTokenResponse.fromJS(resultData200);
-            return result200;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<AccessTokenResponse>(null as any);
-    }
-
-    /**
-     * @param changedEmail (optional) 
-     * @return OK
-     */
-    mapIdentityApi_api_identity_confirmEmail(userId: string, code: string, changedEmail: string | undefined): Promise<void> {
-        let url_ = this.baseUrl + "/api/identity/confirmEmail?";
-        if (userId === undefined || userId === null)
-            throw new globalThis.Error("The parameter 'userId' must be defined and cannot be null.");
-        else
-            url_ += "userId=" + encodeURIComponent("" + userId) + "&";
-        if (code === undefined || code === null)
-            throw new globalThis.Error("The parameter 'code' must be defined and cannot be null.");
-        else
-            url_ += "code=" + encodeURIComponent("" + code) + "&";
-        if (changedEmail === null)
-            throw new globalThis.Error("The parameter 'changedEmail' cannot be null.");
-        else if (changedEmail !== undefined)
-            url_ += "changedEmail=" + encodeURIComponent("" + changedEmail) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processMapIdentityApi_api_identity_confirmEmail(_response);
-        });
-    }
-
-    protected processMapIdentityApi_api_identity_confirmEmail(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    resendConfirmationEmail(body: ResendConfirmationEmailRequest): Promise<void> {
-        let url_ = this.baseUrl + "/api/identity/resendConfirmationEmail";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processResendConfirmationEmail(_response);
-        });
-    }
-
-    protected processResendConfirmationEmail(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    forgotPassword(body: ForgotPasswordRequest): Promise<void> {
-        let url_ = this.baseUrl + "/api/identity/forgotPassword";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processForgotPassword(_response);
-        });
-    }
-
-    protected processForgotPassword(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = HttpValidationProblemDetails.fromJS(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    resetPassword(body: ResetPasswordRequest): Promise<void> {
-        let url_ = this.baseUrl + "/api/identity/resetPassword";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processResetPassword(_response);
-        });
-    }
-
-    protected processResetPassword(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = HttpValidationProblemDetails.fromJS(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    _2fa(body: TwoFactorRequest): Promise<TwoFactorResponse> {
-        let url_ = this.baseUrl + "/api/identity/manage/2fa";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.process2fa(_response);
-        });
-    }
-
-    protected process2fa(response: Response): Promise<TwoFactorResponse> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = TwoFactorResponse.fromJS(resultData200);
-            return result200;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = HttpValidationProblemDetails.fromJS(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status === 404) {
-            return response.text().then((_responseText) => {
-            return throwException("Not Found", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<TwoFactorResponse>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    infoGET(): Promise<InfoResponse> {
-        let url_ = this.baseUrl + "/api/identity/manage/info";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-                "Accept": "application/json"
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processInfoGET(_response);
-        });
-    }
-
-    protected processInfoGET(response: Response): Promise<InfoResponse> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = InfoResponse.fromJS(resultData200);
-            return result200;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = HttpValidationProblemDetails.fromJS(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status === 404) {
-            return response.text().then((_responseText) => {
-            return throwException("Not Found", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<InfoResponse>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    infoPOST(body: InfoRequest): Promise<InfoResponse> {
-        let url_ = this.baseUrl + "/api/identity/manage/info";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processInfoPOST(_response);
-        });
-    }
-
-    protected processInfoPOST(response: Response): Promise<InfoResponse> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = InfoResponse.fromJS(resultData200);
-            return result200;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = HttpValidationProblemDetails.fromJS(resultData400);
-            return throwException("Bad Request", status, _responseText, _headers, result400);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status === 404) {
-            return response.text().then((_responseText) => {
-            return throwException("Not Found", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<InfoResponse>(null as any);
-    }
-
-    /**
-     * @param catStatusId (optional) 
-     * @return OK
-     */
-    getBaseInfos(catStatusId: string | undefined): Promise<void> {
-        let url_ = this.baseUrl + "/api/baseinfo?";
-        if (catStatusId === null)
-            throw new globalThis.Error("The parameter 'catStatusId' cannot be null.");
-        else if (catStatusId !== undefined)
-            url_ += "catStatusId=" + encodeURIComponent("" + catStatusId) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetBaseInfos(_response);
-        });
-    }
-
-    protected processGetBaseInfos(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    createBaseInfo(body: CreateBaseInfoCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/baseinfo";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCreateBaseInfo(_response);
-        });
-    }
-
-    protected processCreateBaseInfo(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    getBaseInfo(id: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/baseinfo/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetBaseInfo(_response);
-        });
-    }
-
-    protected processGetBaseInfo(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    updateBaseInfo(id: string, body: UpdateBaseInfoCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/baseinfo/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processUpdateBaseInfo(_response);
-        });
-    }
-
-    protected processUpdateBaseInfo(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    deleteBaseInfo(id: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/baseinfo/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "DELETE",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processDeleteBaseInfo(_response);
-        });
-    }
-
-    protected processDeleteBaseInfo(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    findAvailability(body: FindBookingAvailabilityQuery): Promise<void> {
-        let url_ = this.baseUrl + "/api/bookings/availability";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processFindAvailability(_response);
-        });
-    }
-
-    protected processFindAvailability(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    createBooking(body: CreateBookingCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/bookings";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCreateBooking(_response);
-        });
-    }
-
-    protected processCreateBooking(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    cancel(bookingId: string, body: CancelBookingRequest): Promise<void> {
-        let url_ = this.baseUrl + "/api/bookings/{bookingId}/cancel";
-        if (bookingId === undefined || bookingId === null)
-            throw new globalThis.Error("The parameter 'bookingId' must be defined.");
-        url_ = url_.replace("{bookingId}", encodeURIComponent("" + bookingId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCancel(_response);
-        });
-    }
-
-    protected processCancel(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    registerManualPayment(bookingId: string, body: RegisterManualPaymentRequest): Promise<void> {
-        let url_ = this.baseUrl + "/api/bookings/{bookingId}/payments";
-        if (bookingId === undefined || bookingId === null)
-            throw new globalThis.Error("The parameter 'bookingId' must be defined.");
-        url_ = url_.replace("{bookingId}", encodeURIComponent("" + bookingId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processRegisterManualPayment(_response);
-        });
-    }
-
-    protected processRegisterManualPayment(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    getPaymentHistory(bookingId: string, salonId: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/bookings/{bookingId}/payments?";
-        if (bookingId === undefined || bookingId === null)
-            throw new globalThis.Error("The parameter 'bookingId' must be defined.");
-        url_ = url_.replace("{bookingId}", encodeURIComponent("" + bookingId));
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined and cannot be null.");
-        else
-            url_ += "salonId=" + encodeURIComponent("" + salonId) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetPaymentHistory(_response);
-        });
-    }
-
-    protected processGetPaymentHistory(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    getCatStatuses(): Promise<void> {
-        let url_ = this.baseUrl + "/api/catstatus";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetCatStatuses(_response);
-        });
-    }
-
-    protected processGetCatStatuses(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    createCatStatus(body: CreateCatStatusCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/catstatus";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCreateCatStatus(_response);
-        });
-    }
-
-    protected processCreateCatStatus(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    getCatStatus(id: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/catstatus/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetCatStatus(_response);
-        });
-    }
-
-    protected processGetCatStatus(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    updateCatStatus(id: string, body: UpdateCatStatusCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/catstatus/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processUpdateCatStatus(_response);
-        });
-    }
-
-    protected processUpdateCatStatus(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    deleteCatStatus(id: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/catstatus/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "DELETE",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processDeleteCatStatus(_response);
-        });
-    }
-
-    protected processDeleteCatStatus(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @param provinceId (optional) 
-     * @return OK
-     */
-    getCities(provinceId: string | undefined): Promise<void> {
-        let url_ = this.baseUrl + "/api/city?";
-        if (provinceId === null)
-            throw new globalThis.Error("The parameter 'provinceId' cannot be null.");
-        else if (provinceId !== undefined)
-            url_ += "provinceId=" + encodeURIComponent("" + provinceId) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetCities(_response);
-        });
-    }
-
-    protected processGetCities(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    createCity(body: CreateCityCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/city";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCreateCity(_response);
-        });
-    }
-
-    protected processCreateCity(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    getCity(id: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/city/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetCity(_response);
-        });
-    }
-
-    protected processGetCity(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    updateCity(id: string, body: UpdateCityCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/city/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processUpdateCity(_response);
-        });
-    }
-
-    protected processUpdateCity(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    deleteCity(id: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/city/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "DELETE",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processDeleteCity(_response);
-        });
-    }
-
-    protected processDeleteCity(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    findAllFilterByProvince(provinceId: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/city/findallFilterByprovince/{provinceId}";
-        if (provinceId === undefined || provinceId === null)
-            throw new globalThis.Error("The parameter 'provinceId' must be defined.");
-        url_ = url_.replace("{provinceId}", encodeURIComponent("" + provinceId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processFindAllFilterByProvince(_response);
-        });
-    }
-
-    protected processFindAllFilterByProvince(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    getProvinces(): Promise<void> {
-        let url_ = this.baseUrl + "/api/province";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetProvinces(_response);
-        });
-    }
-
-    protected processGetProvinces(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    createProvince(body: CreateProvinceCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/province";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCreateProvince(_response);
-        });
-    }
-
-    protected processCreateProvince(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    getProvince(id: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/province/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetProvince(_response);
-        });
-    }
-
-    protected processGetProvince(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    updateProvince(id: string, body: UpdateProvinceCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/province/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processUpdateProvince(_response);
-        });
-    }
-
-    protected processUpdateProvince(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    deleteProvince(id: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/province/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "DELETE",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processDeleteProvince(_response);
-        });
-    }
-
-    protected processDeleteProvince(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @param searchTerm (optional) 
-     * @param city (optional) 
-     * @param page (optional) 
-     * @param pageSize (optional) 
-     * @return OK
-     */
-    getPublicSalons(searchTerm: string | undefined, city: string | undefined, page: number | undefined, pageSize: number | undefined): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons?";
-        if (searchTerm === null)
-            throw new globalThis.Error("The parameter 'searchTerm' cannot be null.");
-        else if (searchTerm !== undefined)
-            url_ += "searchTerm=" + encodeURIComponent("" + searchTerm) + "&";
-        if (city === null)
-            throw new globalThis.Error("The parameter 'city' cannot be null.");
-        else if (city !== undefined)
-            url_ += "city=" + encodeURIComponent("" + city) + "&";
-        if (page === null)
-            throw new globalThis.Error("The parameter 'page' cannot be null.");
-        else if (page !== undefined)
-            url_ += "page=" + encodeURIComponent("" + page) + "&";
-        if (pageSize === null)
-            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
-        else if (pageSize !== undefined)
-            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetPublicSalons(_response);
-        });
-    }
-
-    protected processGetPublicSalons(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    createSalon(body: CreateSalonCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCreateSalon(_response);
-        });
-    }
-
-    protected processCreateSalon(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    getPublicCatalog(salonId: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/catalog";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetPublicCatalog(_response);
-        });
-    }
-
-    protected processGetPublicCatalog(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    getSetup(salonId: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetSetup(_response);
-        });
-    }
-
-    protected processGetSetup(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    update(salonId: string, body: UpdateSalonSetupCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processUpdate(_response);
-        });
-    }
-
-    protected processUpdate(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    addStaff(salonId: string, body: AddSalonStaffCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/staff";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processAddStaff(_response);
-        });
-    }
-
-    protected processAddStaff(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    createService(salonId: string, body: CreateSalonServiceCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/services";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCreateService(_response);
-        });
-    }
-
-    protected processCreateService(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    getServiceCatalog(salonId: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/services";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetServiceCatalog(_response);
-        });
-    }
-
-    protected processGetServiceCatalog(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    updateService(salonId: string, serviceId: string, body: UpdateSalonServiceCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/services/{serviceId}";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        if (serviceId === undefined || serviceId === null)
-            throw new globalThis.Error("The parameter 'serviceId' must be defined.");
-        url_ = url_.replace("{serviceId}", encodeURIComponent("" + serviceId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processUpdateService(_response);
-        });
-    }
-
-    protected processUpdateService(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    setMySchedule(salonId: string, body: SetMySalonScheduleCommand): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/staff/me/schedule";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processSetMySchedule(_response);
-        });
-    }
-
-    protected processSetMySchedule(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @param staffMembershipId (optional) 
-     * @return OK
-     */
-    getCalendar(salonId: string, from: Date, to: Date, staffMembershipId: string | undefined): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/bookings?";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        if (from === undefined || from === null)
-            throw new globalThis.Error("The parameter 'from' must be defined and cannot be null.");
-        else
-            url_ += "from=" + encodeURIComponent(from ? "" + from.toISOString() : "") + "&";
-        if (to === undefined || to === null)
-            throw new globalThis.Error("The parameter 'to' must be defined and cannot be null.");
-        else
-            url_ += "to=" + encodeURIComponent(to ? "" + to.toISOString() : "") + "&";
-        if (staffMembershipId === null)
-            throw new globalThis.Error("The parameter 'staffMembershipId' cannot be null.");
-        else if (staffMembershipId !== undefined)
-            url_ += "staffMembershipId=" + encodeURIComponent("" + staffMembershipId) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetCalendar(_response);
-        });
-    }
-
-    protected processGetCalendar(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    updateStaff(salonId: string, staffMembershipId: string, body: UpdateSalonStaffRequest): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/staff/{staffMembershipId}";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        if (staffMembershipId === undefined || staffMembershipId === null)
-            throw new globalThis.Error("The parameter 'staffMembershipId' must be defined.");
-        url_ = url_.replace("{staffMembershipId}", encodeURIComponent("" + staffMembershipId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processUpdateStaff(_response);
-        });
-    }
-
-    protected processUpdateStaff(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    getClosures(salonId: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/closures";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetClosures(_response);
-        });
-    }
-
-    protected processGetClosures(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    createClosure(salonId: string, body: SalonClosureRequest): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/closures";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCreateClosure(_response);
-        });
-    }
-
-    protected processCreateClosure(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    deleteClosure(salonId: string, closureId: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/closures/{closureId}";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        if (closureId === undefined || closureId === null)
-            throw new globalThis.Error("The parameter 'closureId' must be defined.");
-        url_ = url_.replace("{closureId}", encodeURIComponent("" + closureId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "DELETE",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processDeleteClosure(_response);
-        });
-    }
-
-    protected processDeleteClosure(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    getStaffTimeOff(salonId: string, staffMembershipId: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/staff/{staffMembershipId}/time-off";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        if (staffMembershipId === undefined || staffMembershipId === null)
-            throw new globalThis.Error("The parameter 'staffMembershipId' must be defined.");
-        url_ = url_.replace("{staffMembershipId}", encodeURIComponent("" + staffMembershipId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processGetStaffTimeOff(_response);
-        });
-    }
-
-    protected processGetStaffTimeOff(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    createStaffTimeOff(salonId: string, staffMembershipId: string, body: StaffTimeOffRequest): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/staff/{staffMembershipId}/time-off";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        if (staffMembershipId === undefined || staffMembershipId === null)
-            throw new globalThis.Error("The parameter 'staffMembershipId' must be defined.");
-        url_ = url_.replace("{staffMembershipId}", encodeURIComponent("" + staffMembershipId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processCreateStaffTimeOff(_response);
-        });
-    }
-
-    protected processCreateStaffTimeOff(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    deleteStaffTimeOff(salonId: string, staffMembershipId: string, timeOffId: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/salons/{salonId}/staff/{staffMembershipId}/time-off/{timeOffId}";
-        if (salonId === undefined || salonId === null)
-            throw new globalThis.Error("The parameter 'salonId' must be defined.");
-        url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
-        if (staffMembershipId === undefined || staffMembershipId === null)
-            throw new globalThis.Error("The parameter 'staffMembershipId' must be defined.");
-        url_ = url_.replace("{staffMembershipId}", encodeURIComponent("" + staffMembershipId));
-        if (timeOffId === undefined || timeOffId === null)
-            throw new globalThis.Error("The parameter 'timeOffId' must be defined.");
-        url_ = url_.replace("{timeOffId}", encodeURIComponent("" + timeOffId));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "DELETE",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processDeleteStaffTimeOff(_response);
-        });
-    }
-
-    protected processDeleteStaffTimeOff(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
+	private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+	private baseUrl: string;
+	protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+	constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+		this.http = http ? http : (window as any);
+		this.baseUrl = baseUrl ?? "/";
+	}
+
+	/**
+	 * @return OK
+	 */
+	register(body: RegisterRequest): Promise<void> {
+		let url_ = this.baseUrl + "/api/identity/register";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processRegister(_response);
+		});
+	}
+
+	protected processRegister(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				let result400: any = null;
+				let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+				result400 = HttpValidationProblemDetails.fromJS(resultData400);
+				return throwException("Bad Request", status, _responseText, _headers, result400);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @param useCookies (optional)
+	 * @param useSessionCookies (optional)
+	 * @return OK
+	 */
+	login(useCookies: boolean | undefined, useSessionCookies: boolean | undefined, body: LoginRequest): Promise<AccessTokenResponse> {
+		let url_ = this.baseUrl + "/api/identity/login?";
+		if (useCookies === null) throw new globalThis.Error("The parameter 'useCookies' cannot be null.");
+		else if (useCookies !== undefined) url_ += "useCookies=" + encodeURIComponent("" + useCookies) + "&";
+		if (useSessionCookies === null) throw new globalThis.Error("The parameter 'useSessionCookies' cannot be null.");
+		else if (useSessionCookies !== undefined) url_ += "useSessionCookies=" + encodeURIComponent("" + useSessionCookies) + "&";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Accept: "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processLogin(_response);
+		});
+	}
+
+	protected processLogin(response: Response): Promise<AccessTokenResponse> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				let result200: any = null;
+				let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+				result200 = AccessTokenResponse.fromJS(resultData200);
+				return result200;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<AccessTokenResponse>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	refresh(body: RefreshRequest): Promise<AccessTokenResponse> {
+		let url_ = this.baseUrl + "/api/identity/refresh";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Accept: "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processRefresh(_response);
+		});
+	}
+
+	protected processRefresh(response: Response): Promise<AccessTokenResponse> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				let result200: any = null;
+				let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+				result200 = AccessTokenResponse.fromJS(resultData200);
+				return result200;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<AccessTokenResponse>(null as any);
+	}
+
+	/**
+	 * @param changedEmail (optional)
+	 * @return OK
+	 */
+	mapIdentityApi_api_identity_confirmEmail(userId: string, code: string, changedEmail: string | undefined): Promise<void> {
+		let url_ = this.baseUrl + "/api/identity/confirmEmail?";
+		if (userId === undefined || userId === null) throw new globalThis.Error("The parameter 'userId' must be defined and cannot be null.");
+		else url_ += "userId=" + encodeURIComponent("" + userId) + "&";
+		if (code === undefined || code === null) throw new globalThis.Error("The parameter 'code' must be defined and cannot be null.");
+		else url_ += "code=" + encodeURIComponent("" + code) + "&";
+		if (changedEmail === null) throw new globalThis.Error("The parameter 'changedEmail' cannot be null.");
+		else if (changedEmail !== undefined) url_ += "changedEmail=" + encodeURIComponent("" + changedEmail) + "&";
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processMapIdentityApi_api_identity_confirmEmail(_response);
+		});
+	}
+
+	protected processMapIdentityApi_api_identity_confirmEmail(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	resendConfirmationEmail(body: ResendConfirmationEmailRequest): Promise<void> {
+		let url_ = this.baseUrl + "/api/identity/resendConfirmationEmail";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processResendConfirmationEmail(_response);
+		});
+	}
+
+	protected processResendConfirmationEmail(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	forgotPassword(body: ForgotPasswordRequest): Promise<void> {
+		let url_ = this.baseUrl + "/api/identity/forgotPassword";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processForgotPassword(_response);
+		});
+	}
+
+	protected processForgotPassword(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				let result400: any = null;
+				let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+				result400 = HttpValidationProblemDetails.fromJS(resultData400);
+				return throwException("Bad Request", status, _responseText, _headers, result400);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	resetPassword(body: ResetPasswordRequest): Promise<void> {
+		let url_ = this.baseUrl + "/api/identity/resetPassword";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processResetPassword(_response);
+		});
+	}
+
+	protected processResetPassword(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				let result400: any = null;
+				let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+				result400 = HttpValidationProblemDetails.fromJS(resultData400);
+				return throwException("Bad Request", status, _responseText, _headers, result400);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	_2fa(body: TwoFactorRequest): Promise<TwoFactorResponse> {
+		let url_ = this.baseUrl + "/api/identity/manage/2fa";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Accept: "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.process2fa(_response);
+		});
+	}
+
+	protected process2fa(response: Response): Promise<TwoFactorResponse> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				let result200: any = null;
+				let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+				result200 = TwoFactorResponse.fromJS(resultData200);
+				return result200;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				let result400: any = null;
+				let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+				result400 = HttpValidationProblemDetails.fromJS(resultData400);
+				return throwException("Bad Request", status, _responseText, _headers, result400);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status === 404) {
+			return response.text().then((_responseText) => {
+				return throwException("Not Found", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<TwoFactorResponse>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	infoGET(): Promise<InfoResponse> {
+		let url_ = this.baseUrl + "/api/identity/manage/info";
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {
+				Accept: "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processInfoGET(_response);
+		});
+	}
+
+	protected processInfoGET(response: Response): Promise<InfoResponse> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				let result200: any = null;
+				let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+				result200 = InfoResponse.fromJS(resultData200);
+				return result200;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				let result400: any = null;
+				let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+				result400 = HttpValidationProblemDetails.fromJS(resultData400);
+				return throwException("Bad Request", status, _responseText, _headers, result400);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status === 404) {
+			return response.text().then((_responseText) => {
+				return throwException("Not Found", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<InfoResponse>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	infoPOST(body: InfoRequest): Promise<InfoResponse> {
+		let url_ = this.baseUrl + "/api/identity/manage/info";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Accept: "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processInfoPOST(_response);
+		});
+	}
+
+	protected processInfoPOST(response: Response): Promise<InfoResponse> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				let result200: any = null;
+				let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+				result200 = InfoResponse.fromJS(resultData200);
+				return result200;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				let result400: any = null;
+				let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+				result400 = HttpValidationProblemDetails.fromJS(resultData400);
+				return throwException("Bad Request", status, _responseText, _headers, result400);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status === 404) {
+			return response.text().then((_responseText) => {
+				return throwException("Not Found", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<InfoResponse>(null as any);
+	}
+
+	/**
+	 * @param catStatusId (optional)
+	 * @return OK
+	 */
+	getBaseInfos(catStatusId: string | undefined): Promise<void> {
+		let url_ = this.baseUrl + "/api/baseinfo?";
+		if (catStatusId === null) throw new globalThis.Error("The parameter 'catStatusId' cannot be null.");
+		else if (catStatusId !== undefined) url_ += "catStatusId=" + encodeURIComponent("" + catStatusId) + "&";
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetBaseInfos(_response);
+		});
+	}
+
+	protected processGetBaseInfos(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	createBaseInfo(body: CreateBaseInfoCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/baseinfo";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processCreateBaseInfo(_response);
+		});
+	}
+
+	protected processCreateBaseInfo(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getBaseInfo(id: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/baseinfo/{id}";
+		if (id === undefined || id === null) throw new globalThis.Error("The parameter 'id' must be defined.");
+		url_ = url_.replace("{id}", encodeURIComponent("" + id));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetBaseInfo(_response);
+		});
+	}
+
+	protected processGetBaseInfo(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	updateBaseInfo(id: string, body: UpdateBaseInfoCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/baseinfo/{id}";
+		if (id === undefined || id === null) throw new globalThis.Error("The parameter 'id' must be defined.");
+		url_ = url_.replace("{id}", encodeURIComponent("" + id));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "PUT",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processUpdateBaseInfo(_response);
+		});
+	}
+
+	protected processUpdateBaseInfo(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	deleteBaseInfo(id: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/baseinfo/{id}";
+		if (id === undefined || id === null) throw new globalThis.Error("The parameter 'id' must be defined.");
+		url_ = url_.replace("{id}", encodeURIComponent("" + id));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "DELETE",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processDeleteBaseInfo(_response);
+		});
+	}
+
+	protected processDeleteBaseInfo(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	findAvailability(body: FindBookingAvailabilityQuery): Promise<void> {
+		let url_ = this.baseUrl + "/api/bookings/availability";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processFindAvailability(_response);
+		});
+	}
+
+	protected processFindAvailability(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	createBooking(body: CreateBookingCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/bookings";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processCreateBooking(_response);
+		});
+	}
+
+	protected processCreateBooking(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	cancel(bookingId: string, body: CancelBookingRequest): Promise<void> {
+		let url_ = this.baseUrl + "/api/bookings/{bookingId}/cancel";
+		if (bookingId === undefined || bookingId === null) throw new globalThis.Error("The parameter 'bookingId' must be defined.");
+		url_ = url_.replace("{bookingId}", encodeURIComponent("" + bookingId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processCancel(_response);
+		});
+	}
+
+	protected processCancel(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	registerManualPayment(bookingId: string, body: RegisterManualPaymentRequest): Promise<void> {
+		let url_ = this.baseUrl + "/api/bookings/{bookingId}/payments";
+		if (bookingId === undefined || bookingId === null) throw new globalThis.Error("The parameter 'bookingId' must be defined.");
+		url_ = url_.replace("{bookingId}", encodeURIComponent("" + bookingId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processRegisterManualPayment(_response);
+		});
+	}
+
+	protected processRegisterManualPayment(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getPaymentHistory(bookingId: string, salonId: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/bookings/{bookingId}/payments?";
+		if (bookingId === undefined || bookingId === null) throw new globalThis.Error("The parameter 'bookingId' must be defined.");
+		url_ = url_.replace("{bookingId}", encodeURIComponent("" + bookingId));
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined and cannot be null.");
+		else url_ += "salonId=" + encodeURIComponent("" + salonId) + "&";
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetPaymentHistory(_response);
+		});
+	}
+
+	protected processGetPaymentHistory(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getCatStatuses(): Promise<void> {
+		let url_ = this.baseUrl + "/api/catstatus";
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetCatStatuses(_response);
+		});
+	}
+
+	protected processGetCatStatuses(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	createCatStatus(body: CreateCatStatusCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/catstatus";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processCreateCatStatus(_response);
+		});
+	}
+
+	protected processCreateCatStatus(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getCatStatus(id: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/catstatus/{id}";
+		if (id === undefined || id === null) throw new globalThis.Error("The parameter 'id' must be defined.");
+		url_ = url_.replace("{id}", encodeURIComponent("" + id));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetCatStatus(_response);
+		});
+	}
+
+	protected processGetCatStatus(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	updateCatStatus(id: string, body: UpdateCatStatusCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/catstatus/{id}";
+		if (id === undefined || id === null) throw new globalThis.Error("The parameter 'id' must be defined.");
+		url_ = url_.replace("{id}", encodeURIComponent("" + id));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "PUT",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processUpdateCatStatus(_response);
+		});
+	}
+
+	protected processUpdateCatStatus(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	deleteCatStatus(id: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/catstatus/{id}";
+		if (id === undefined || id === null) throw new globalThis.Error("The parameter 'id' must be defined.");
+		url_ = url_.replace("{id}", encodeURIComponent("" + id));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "DELETE",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processDeleteCatStatus(_response);
+		});
+	}
+
+	protected processDeleteCatStatus(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @param provinceId (optional)
+	 * @return OK
+	 */
+	getCities(provinceId: string | undefined): Promise<void> {
+		let url_ = this.baseUrl + "/api/city?";
+		if (provinceId === null) throw new globalThis.Error("The parameter 'provinceId' cannot be null.");
+		else if (provinceId !== undefined) url_ += "provinceId=" + encodeURIComponent("" + provinceId) + "&";
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetCities(_response);
+		});
+	}
+
+	protected processGetCities(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	createCity(body: CreateCityCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/city";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processCreateCity(_response);
+		});
+	}
+
+	protected processCreateCity(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getCity(id: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/city/{id}";
+		if (id === undefined || id === null) throw new globalThis.Error("The parameter 'id' must be defined.");
+		url_ = url_.replace("{id}", encodeURIComponent("" + id));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetCity(_response);
+		});
+	}
+
+	protected processGetCity(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	updateCity(id: string, body: UpdateCityCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/city/{id}";
+		if (id === undefined || id === null) throw new globalThis.Error("The parameter 'id' must be defined.");
+		url_ = url_.replace("{id}", encodeURIComponent("" + id));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "PUT",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processUpdateCity(_response);
+		});
+	}
+
+	protected processUpdateCity(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	deleteCity(id: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/city/{id}";
+		if (id === undefined || id === null) throw new globalThis.Error("The parameter 'id' must be defined.");
+		url_ = url_.replace("{id}", encodeURIComponent("" + id));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "DELETE",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processDeleteCity(_response);
+		});
+	}
+
+	protected processDeleteCity(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	findAllFilterByProvince(provinceId: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/city/findallFilterByprovince/{provinceId}";
+		if (provinceId === undefined || provinceId === null) throw new globalThis.Error("The parameter 'provinceId' must be defined.");
+		url_ = url_.replace("{provinceId}", encodeURIComponent("" + provinceId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processFindAllFilterByProvince(_response);
+		});
+	}
+
+	protected processFindAllFilterByProvince(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getProvinces(): Promise<void> {
+		let url_ = this.baseUrl + "/api/province";
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetProvinces(_response);
+		});
+	}
+
+	protected processGetProvinces(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	createProvince(body: CreateProvinceCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/province";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processCreateProvince(_response);
+		});
+	}
+
+	protected processCreateProvince(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getProvince(id: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/province/{id}";
+		if (id === undefined || id === null) throw new globalThis.Error("The parameter 'id' must be defined.");
+		url_ = url_.replace("{id}", encodeURIComponent("" + id));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetProvince(_response);
+		});
+	}
+
+	protected processGetProvince(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	updateProvince(id: string, body: UpdateProvinceCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/province/{id}";
+		if (id === undefined || id === null) throw new globalThis.Error("The parameter 'id' must be defined.");
+		url_ = url_.replace("{id}", encodeURIComponent("" + id));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "PUT",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processUpdateProvince(_response);
+		});
+	}
+
+	protected processUpdateProvince(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	deleteProvince(id: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/province/{id}";
+		if (id === undefined || id === null) throw new globalThis.Error("The parameter 'id' must be defined.");
+		url_ = url_.replace("{id}", encodeURIComponent("" + id));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "DELETE",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processDeleteProvince(_response);
+		});
+	}
+
+	protected processDeleteProvince(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @param searchTerm (optional)
+	 * @param city (optional)
+	 * @param page (optional)
+	 * @param pageSize (optional)
+	 * @return OK
+	 */
+	getPublicSalons(searchTerm: string | undefined, city: string | undefined, page: number | undefined, pageSize: number | undefined): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons?";
+		if (searchTerm === null) throw new globalThis.Error("The parameter 'searchTerm' cannot be null.");
+		else if (searchTerm !== undefined) url_ += "searchTerm=" + encodeURIComponent("" + searchTerm) + "&";
+		if (city === null) throw new globalThis.Error("The parameter 'city' cannot be null.");
+		else if (city !== undefined) url_ += "city=" + encodeURIComponent("" + city) + "&";
+		if (page === null) throw new globalThis.Error("The parameter 'page' cannot be null.");
+		else if (page !== undefined) url_ += "page=" + encodeURIComponent("" + page) + "&";
+		if (pageSize === null) throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+		else if (pageSize !== undefined) url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetPublicSalons(_response);
+		});
+	}
+
+	protected processGetPublicSalons(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	createSalon(body: CreateSalonCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons";
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processCreateSalon(_response);
+		});
+	}
+
+	protected processCreateSalon(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getPublicCatalog(salonId: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/catalog";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetPublicCatalog(_response);
+		});
+	}
+
+	protected processGetPublicCatalog(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getSetup(salonId: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetSetup(_response);
+		});
+	}
+
+	protected processGetSetup(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	update(salonId: string, body: UpdateSalonSetupCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "PUT",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processUpdate(_response);
+		});
+	}
+
+	protected processUpdate(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	addStaff(salonId: string, body: AddSalonStaffCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/staff";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processAddStaff(_response);
+		});
+	}
+
+	protected processAddStaff(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	createService(salonId: string, body: CreateSalonServiceCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/services";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processCreateService(_response);
+		});
+	}
+
+	protected processCreateService(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getServiceCatalog(salonId: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/services";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetServiceCatalog(_response);
+		});
+	}
+
+	protected processGetServiceCatalog(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getMySchedule(salonId: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/staff/me/schedule";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetMySchedule(_response);
+		});
+	}
+
+	protected processGetMySchedule(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	updateService(salonId: string, serviceId: string, body: UpdateSalonServiceCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/services/{serviceId}";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		if (serviceId === undefined || serviceId === null) throw new globalThis.Error("The parameter 'serviceId' must be defined.");
+		url_ = url_.replace("{serviceId}", encodeURIComponent("" + serviceId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "PUT",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processUpdateService(_response);
+		});
+	}
+
+	protected processUpdateService(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	setMySchedule(salonId: string, body: SetMySalonScheduleCommand): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/staff/me/schedule";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "PUT",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processSetMySchedule(_response);
+		});
+	}
+
+	protected processSetMySchedule(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @param staffMembershipId (optional)
+	 * @return OK
+	 */
+	getCalendar(salonId: string, from: Date, to: Date, staffMembershipId: string | undefined): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/bookings?";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		if (from === undefined || from === null) throw new globalThis.Error("The parameter 'from' must be defined and cannot be null.");
+		else url_ += "from=" + encodeURIComponent(from ? "" + from.toISOString() : "") + "&";
+		if (to === undefined || to === null) throw new globalThis.Error("The parameter 'to' must be defined and cannot be null.");
+		else url_ += "to=" + encodeURIComponent(to ? "" + to.toISOString() : "") + "&";
+		if (staffMembershipId === null) throw new globalThis.Error("The parameter 'staffMembershipId' cannot be null.");
+		else if (staffMembershipId !== undefined) url_ += "staffMembershipId=" + encodeURIComponent("" + staffMembershipId) + "&";
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetCalendar(_response);
+		});
+	}
+
+	protected processGetCalendar(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	updateStaff(salonId: string, staffMembershipId: string, body: UpdateSalonStaffRequest): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/staff/{staffMembershipId}";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		if (staffMembershipId === undefined || staffMembershipId === null)
+			throw new globalThis.Error("The parameter 'staffMembershipId' must be defined.");
+		url_ = url_.replace("{staffMembershipId}", encodeURIComponent("" + staffMembershipId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "PUT",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processUpdateStaff(_response);
+		});
+	}
+
+	protected processUpdateStaff(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getClosures(salonId: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/closures";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetClosures(_response);
+		});
+	}
+
+	protected processGetClosures(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	createClosure(salonId: string, body: SalonClosureRequest): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/closures";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processCreateClosure(_response);
+		});
+	}
+
+	protected processCreateClosure(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	deleteClosure(salonId: string, closureId: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/closures/{closureId}";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		if (closureId === undefined || closureId === null) throw new globalThis.Error("The parameter 'closureId' must be defined.");
+		url_ = url_.replace("{closureId}", encodeURIComponent("" + closureId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "DELETE",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processDeleteClosure(_response);
+		});
+	}
+
+	protected processDeleteClosure(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	getStaffTimeOff(salonId: string, staffMembershipId: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/staff/{staffMembershipId}/time-off";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		if (staffMembershipId === undefined || staffMembershipId === null)
+			throw new globalThis.Error("The parameter 'staffMembershipId' must be defined.");
+		url_ = url_.replace("{staffMembershipId}", encodeURIComponent("" + staffMembershipId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "GET",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processGetStaffTimeOff(_response);
+		});
+	}
+
+	protected processGetStaffTimeOff(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	createStaffTimeOff(salonId: string, staffMembershipId: string, body: StaffTimeOffRequest): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/staff/{staffMembershipId}/time-off";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		if (staffMembershipId === undefined || staffMembershipId === null)
+			throw new globalThis.Error("The parameter 'staffMembershipId' must be defined.");
+		url_ = url_.replace("{staffMembershipId}", encodeURIComponent("" + staffMembershipId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		const content_ = JSON.stringify(body);
+
+		let options_: RequestInit = {
+			body: content_,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processCreateStaffTimeOff(_response);
+		});
+	}
+
+	protected processCreateStaffTimeOff(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
+
+	/**
+	 * @return OK
+	 */
+	deleteStaffTimeOff(salonId: string, staffMembershipId: string, timeOffId: string): Promise<void> {
+		let url_ = this.baseUrl + "/api/salons/{salonId}/staff/{staffMembershipId}/time-off/{timeOffId}";
+		if (salonId === undefined || salonId === null) throw new globalThis.Error("The parameter 'salonId' must be defined.");
+		url_ = url_.replace("{salonId}", encodeURIComponent("" + salonId));
+		if (staffMembershipId === undefined || staffMembershipId === null)
+			throw new globalThis.Error("The parameter 'staffMembershipId' must be defined.");
+		url_ = url_.replace("{staffMembershipId}", encodeURIComponent("" + staffMembershipId));
+		if (timeOffId === undefined || timeOffId === null) throw new globalThis.Error("The parameter 'timeOffId' must be defined.");
+		url_ = url_.replace("{timeOffId}", encodeURIComponent("" + timeOffId));
+		url_ = url_.replace(/[?&]$/, "");
+
+		let options_: RequestInit = {
+			method: "DELETE",
+			headers: {},
+		};
+
+		return this.http.fetch(url_, options_).then((_response: Response) => {
+			return this.processDeleteStaffTimeOff(_response);
+		});
+	}
+
+	protected processDeleteStaffTimeOff(response: Response): Promise<void> {
+		const status = response.status;
+		let _headers: any = {};
+		if (response.headers && response.headers.forEach) {
+			response.headers.forEach((v: any, k: any) => (_headers[k] = v));
+		}
+		if (status === 200) {
+			return response.text().then((_responseText) => {
+				return;
+			});
+		} else if (status === 400) {
+			return response.text().then((_responseText) => {
+				return throwException("Bad Request", status, _responseText, _headers);
+			});
+		} else if (status === 401) {
+			return response.text().then((_responseText) => {
+				return throwException("Unauthorized", status, _responseText, _headers);
+			});
+		} else if (status === 403) {
+			return response.text().then((_responseText) => {
+				return throwException("Forbidden", status, _responseText, _headers);
+			});
+		} else if (status !== 200 && status !== 204) {
+			return response.text().then((_responseText) => {
+				return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+			});
+		}
+		return Promise.resolve<void>(null as any);
+	}
 }
 
 export class AccessTokenResponse implements IAccessTokenResponse {
-    tokenType?: string | undefined;
-    accessToken!: string;
-    expiresIn!: number;
-    refreshToken!: string;
+	tokenType?: string | undefined;
+	accessToken!: string;
+	expiresIn!: number;
+	refreshToken!: string;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IAccessTokenResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IAccessTokenResponse) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.tokenType = _data["tokenType"];
-            this.accessToken = _data["accessToken"];
-            this.expiresIn = _data["expiresIn"];
-            this.refreshToken = _data["refreshToken"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.tokenType = _data["tokenType"];
+			this.accessToken = _data["accessToken"];
+			this.expiresIn = _data["expiresIn"];
+			this.refreshToken = _data["refreshToken"];
+		}
+	}
 
-    static fromJS(data: any): AccessTokenResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new AccessTokenResponse();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): AccessTokenResponse {
+		data = typeof data === "object" ? data : {};
+		let result = new AccessTokenResponse();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["tokenType"] = this.tokenType;
-        data["accessToken"] = this.accessToken;
-        data["expiresIn"] = this.expiresIn;
-        data["refreshToken"] = this.refreshToken;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["tokenType"] = this.tokenType;
+		data["accessToken"] = this.accessToken;
+		data["expiresIn"] = this.expiresIn;
+		data["refreshToken"] = this.refreshToken;
+		return data;
+	}
 }
 
 export interface IAccessTokenResponse {
-    tokenType?: string | undefined;
-    accessToken: string;
-    expiresIn: number;
-    refreshToken: string;
+	tokenType?: string | undefined;
+	accessToken: string;
+	expiresIn: number;
+	refreshToken: string;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class AddSalonStaffCommand implements IAddSalonStaffCommand {
-    salonId!: string;
-    email!: string;
-    fullName!: string;
-    phone!: string | undefined;
-    positionName!: string;
-    positionDescription!: string | undefined;
-    canManage!: boolean;
-    publicName!: string | undefined;
-    biography!: string | undefined;
-    displayColor!: string | undefined;
-    isBookable!: boolean;
-    acceptsOnline!: boolean;
-    workingHours!: StaffWorkingHourInput[];
+	salonId!: string;
+	email!: string;
+	fullName!: string;
+	phone!: string | undefined;
+	positionName!: string;
+	positionDescription!: string | undefined;
+	canManage!: boolean;
+	publicName!: string | undefined;
+	biography!: string | undefined;
+	displayColor!: string | undefined;
+	isBookable!: boolean;
+	acceptsOnline!: boolean;
+	workingHours!: StaffWorkingHourInput[];
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IAddSalonStaffCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-        if (!data) {
-            this.workingHours = [];
-        }
-    }
+	constructor(data?: IAddSalonStaffCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+		if (!data) {
+			this.workingHours = [];
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.salonId = _data["salonId"];
-            this.email = _data["email"];
-            this.fullName = _data["fullName"];
-            this.phone = _data["phone"];
-            this.positionName = _data["positionName"];
-            this.positionDescription = _data["positionDescription"];
-            this.canManage = _data["canManage"];
-            this.publicName = _data["publicName"];
-            this.biography = _data["biography"];
-            this.displayColor = _data["displayColor"];
-            this.isBookable = _data["isBookable"];
-            this.acceptsOnline = _data["acceptsOnline"];
-            if (Array.isArray(_data["workingHours"])) {
-                this.workingHours = [] as any;
-                for (let item of _data["workingHours"])
-                    this.workingHours!.push(StaffWorkingHourInput.fromJS(item));
-            }
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.salonId = _data["salonId"];
+			this.email = _data["email"];
+			this.fullName = _data["fullName"];
+			this.phone = _data["phone"];
+			this.positionName = _data["positionName"];
+			this.positionDescription = _data["positionDescription"];
+			this.canManage = _data["canManage"];
+			this.publicName = _data["publicName"];
+			this.biography = _data["biography"];
+			this.displayColor = _data["displayColor"];
+			this.isBookable = _data["isBookable"];
+			this.acceptsOnline = _data["acceptsOnline"];
+			if (Array.isArray(_data["workingHours"])) {
+				this.workingHours = [] as any;
+				for (let item of _data["workingHours"]) this.workingHours!.push(StaffWorkingHourInput.fromJS(item));
+			}
+		}
+	}
 
-    static fromJS(data: any): AddSalonStaffCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new AddSalonStaffCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): AddSalonStaffCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new AddSalonStaffCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["salonId"] = this.salonId;
-        data["email"] = this.email;
-        data["fullName"] = this.fullName;
-        data["phone"] = this.phone;
-        data["positionName"] = this.positionName;
-        data["positionDescription"] = this.positionDescription;
-        data["canManage"] = this.canManage;
-        data["publicName"] = this.publicName;
-        data["biography"] = this.biography;
-        data["displayColor"] = this.displayColor;
-        data["isBookable"] = this.isBookable;
-        data["acceptsOnline"] = this.acceptsOnline;
-        if (Array.isArray(this.workingHours)) {
-            data["workingHours"] = [];
-            for (let item of this.workingHours)
-                data["workingHours"].push(item ? item.toJSON() : undefined as any);
-        }
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["salonId"] = this.salonId;
+		data["email"] = this.email;
+		data["fullName"] = this.fullName;
+		data["phone"] = this.phone;
+		data["positionName"] = this.positionName;
+		data["positionDescription"] = this.positionDescription;
+		data["canManage"] = this.canManage;
+		data["publicName"] = this.publicName;
+		data["biography"] = this.biography;
+		data["displayColor"] = this.displayColor;
+		data["isBookable"] = this.isBookable;
+		data["acceptsOnline"] = this.acceptsOnline;
+		if (Array.isArray(this.workingHours)) {
+			data["workingHours"] = [];
+			for (let item of this.workingHours) data["workingHours"].push(item ? item.toJSON() : (undefined as any));
+		}
+		return data;
+	}
 }
 
 export interface IAddSalonStaffCommand {
-    salonId: string;
-    email: string;
-    fullName: string;
-    phone: string | undefined;
-    positionName: string;
-    positionDescription: string | undefined;
-    canManage: boolean;
-    publicName: string | undefined;
-    biography: string | undefined;
-    displayColor: string | undefined;
-    isBookable: boolean;
-    acceptsOnline: boolean;
-    workingHours: StaffWorkingHourInput[];
+	salonId: string;
+	email: string;
+	fullName: string;
+	phone: string | undefined;
+	positionName: string;
+	positionDescription: string | undefined;
+	canManage: boolean;
+	publicName: string | undefined;
+	biography: string | undefined;
+	displayColor: string | undefined;
+	isBookable: boolean;
+	acceptsOnline: boolean;
+	workingHours: StaffWorkingHourInput[];
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class BookingServiceSelection implements IBookingServiceSelection {
-    serviceId!: string;
-    staffMembershipId?: string | undefined;
+	serviceId!: string;
+	staffMembershipId?: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IBookingServiceSelection) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IBookingServiceSelection) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.serviceId = _data["serviceId"];
-            this.staffMembershipId = _data["staffMembershipId"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.serviceId = _data["serviceId"];
+			this.staffMembershipId = _data["staffMembershipId"];
+		}
+	}
 
-    static fromJS(data: any): BookingServiceSelection {
-        data = typeof data === 'object' ? data : {};
-        let result = new BookingServiceSelection();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): BookingServiceSelection {
+		data = typeof data === "object" ? data : {};
+		let result = new BookingServiceSelection();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["serviceId"] = this.serviceId;
-        data["staffMembershipId"] = this.staffMembershipId;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["serviceId"] = this.serviceId;
+		data["staffMembershipId"] = this.staffMembershipId;
+		return data;
+	}
 }
 
 export interface IBookingServiceSelection {
-    serviceId: string;
-    staffMembershipId?: string | undefined;
+	serviceId: string;
+	staffMembershipId?: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class CancelBookingRequest implements ICancelBookingRequest {
-    salonId!: string;
-    bookingCode!: string;
-    customerPhone!: string;
-    reason!: string | undefined;
+	salonId!: string;
+	bookingCode!: string;
+	customerPhone!: string;
+	reason!: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ICancelBookingRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: ICancelBookingRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.salonId = _data["salonId"];
-            this.bookingCode = _data["bookingCode"];
-            this.customerPhone = _data["customerPhone"];
-            this.reason = _data["reason"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.salonId = _data["salonId"];
+			this.bookingCode = _data["bookingCode"];
+			this.customerPhone = _data["customerPhone"];
+			this.reason = _data["reason"];
+		}
+	}
 
-    static fromJS(data: any): CancelBookingRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new CancelBookingRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): CancelBookingRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new CancelBookingRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["salonId"] = this.salonId;
-        data["bookingCode"] = this.bookingCode;
-        data["customerPhone"] = this.customerPhone;
-        data["reason"] = this.reason;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["salonId"] = this.salonId;
+		data["bookingCode"] = this.bookingCode;
+		data["customerPhone"] = this.customerPhone;
+		data["reason"] = this.reason;
+		return data;
+	}
 }
 
 export interface ICancelBookingRequest {
-    salonId: string;
-    bookingCode: string;
-    customerPhone: string;
-    reason: string | undefined;
+	salonId: string;
+	bookingCode: string;
+	customerPhone: string;
+	reason: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class CreateBaseInfoCommand implements ICreateBaseInfoCommand {
-    catStatusId!: string;
-    code!: string;
-    name!: string;
-    sortOrder?: number;
-    isActive?: boolean;
+	catStatusId!: string;
+	code!: string;
+	name!: string;
+	sortOrder?: number;
+	isActive?: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ICreateBaseInfoCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: ICreateBaseInfoCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.catStatusId = _data["catStatusId"];
-            this.code = _data["code"];
-            this.name = _data["name"];
-            this.sortOrder = _data["sortOrder"];
-            this.isActive = _data["isActive"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.catStatusId = _data["catStatusId"];
+			this.code = _data["code"];
+			this.name = _data["name"];
+			this.sortOrder = _data["sortOrder"];
+			this.isActive = _data["isActive"];
+		}
+	}
 
-    static fromJS(data: any): CreateBaseInfoCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new CreateBaseInfoCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): CreateBaseInfoCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new CreateBaseInfoCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["catStatusId"] = this.catStatusId;
-        data["code"] = this.code;
-        data["name"] = this.name;
-        data["sortOrder"] = this.sortOrder;
-        data["isActive"] = this.isActive;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["catStatusId"] = this.catStatusId;
+		data["code"] = this.code;
+		data["name"] = this.name;
+		data["sortOrder"] = this.sortOrder;
+		data["isActive"] = this.isActive;
+		return data;
+	}
 }
 
 export interface ICreateBaseInfoCommand {
-    catStatusId: string;
-    code: string;
-    name: string;
-    sortOrder?: number;
-    isActive?: boolean;
+	catStatusId: string;
+	code: string;
+	name: string;
+	sortOrder?: number;
+	isActive?: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class CreateBookingCommand implements ICreateBookingCommand {
-    salonId!: string;
-    customerName!: string;
-    customerPhone!: string;
-    customerEmail!: string | undefined;
-    services!: BookingServiceSelection[];
-    customerNote!: string | undefined;
+	salonId!: string;
+	customerName!: string;
+	customerPhone!: string;
+	customerEmail!: string | undefined;
+	services!: BookingServiceSelection[];
+	customerNote!: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ICreateBookingCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-        if (!data) {
-            this.services = [];
-        }
-    }
+	constructor(data?: ICreateBookingCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+		if (!data) {
+			this.services = [];
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.salonId = _data["salonId"];
-            this.customerName = _data["customerName"];
-            this.customerPhone = _data["customerPhone"];
-            this.customerEmail = _data["customerEmail"];
-            if (Array.isArray(_data["services"])) {
-                this.services = [] as any;
-                for (let item of _data["services"])
-                    this.services!.push(BookingServiceSelection.fromJS(item));
-            }
-            this.customerNote = _data["customerNote"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.salonId = _data["salonId"];
+			this.customerName = _data["customerName"];
+			this.customerPhone = _data["customerPhone"];
+			this.customerEmail = _data["customerEmail"];
+			if (Array.isArray(_data["services"])) {
+				this.services = [] as any;
+				for (let item of _data["services"]) this.services!.push(BookingServiceSelection.fromJS(item));
+			}
+			this.customerNote = _data["customerNote"];
+		}
+	}
 
-    static fromJS(data: any): CreateBookingCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new CreateBookingCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): CreateBookingCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new CreateBookingCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["salonId"] = this.salonId;
-        data["customerName"] = this.customerName;
-        data["customerPhone"] = this.customerPhone;
-        data["customerEmail"] = this.customerEmail;
-        if (Array.isArray(this.services)) {
-            data["services"] = [];
-            for (let item of this.services)
-                data["services"].push(item ? item.toJSON() : undefined as any);
-        }
-        data["customerNote"] = this.customerNote;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["salonId"] = this.salonId;
+		data["customerName"] = this.customerName;
+		data["customerPhone"] = this.customerPhone;
+		data["customerEmail"] = this.customerEmail;
+		if (Array.isArray(this.services)) {
+			data["services"] = [];
+			for (let item of this.services) data["services"].push(item ? item.toJSON() : (undefined as any));
+		}
+		data["customerNote"] = this.customerNote;
+		return data;
+	}
 }
 
 export interface ICreateBookingCommand {
-    salonId: string;
-    customerName: string;
-    customerPhone: string;
-    customerEmail: string | undefined;
-    services: BookingServiceSelection[];
-    customerNote: string | undefined;
+	salonId: string;
+	customerName: string;
+	customerPhone: string;
+	customerEmail: string | undefined;
+	services: BookingServiceSelection[];
+	customerNote: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class CreateCatStatusCommand implements ICreateCatStatusCommand {
-    code!: string;
-    name!: string;
-    isActive?: boolean;
+	code!: string;
+	name!: string;
+	isActive?: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ICreateCatStatusCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: ICreateCatStatusCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.code = _data["code"];
-            this.name = _data["name"];
-            this.isActive = _data["isActive"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.code = _data["code"];
+			this.name = _data["name"];
+			this.isActive = _data["isActive"];
+		}
+	}
 
-    static fromJS(data: any): CreateCatStatusCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new CreateCatStatusCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): CreateCatStatusCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new CreateCatStatusCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["code"] = this.code;
-        data["name"] = this.name;
-        data["isActive"] = this.isActive;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["code"] = this.code;
+		data["name"] = this.name;
+		data["isActive"] = this.isActive;
+		return data;
+	}
 }
 
 export interface ICreateCatStatusCommand {
-    code: string;
-    name: string;
-    isActive?: boolean;
+	code: string;
+	name: string;
+	isActive?: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class CreateCityCommand implements ICreateCityCommand {
-    provinceId!: string;
-    code!: string;
-    name!: string;
-    isActive?: boolean;
+	provinceId!: string;
+	code!: string;
+	name!: string;
+	isActive?: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ICreateCityCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: ICreateCityCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.provinceId = _data["provinceId"];
-            this.code = _data["code"];
-            this.name = _data["name"];
-            this.isActive = _data["isActive"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.provinceId = _data["provinceId"];
+			this.code = _data["code"];
+			this.name = _data["name"];
+			this.isActive = _data["isActive"];
+		}
+	}
 
-    static fromJS(data: any): CreateCityCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new CreateCityCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): CreateCityCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new CreateCityCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["provinceId"] = this.provinceId;
-        data["code"] = this.code;
-        data["name"] = this.name;
-        data["isActive"] = this.isActive;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["provinceId"] = this.provinceId;
+		data["code"] = this.code;
+		data["name"] = this.name;
+		data["isActive"] = this.isActive;
+		return data;
+	}
 }
 
 export interface ICreateCityCommand {
-    provinceId: string;
-    code: string;
-    name: string;
-    isActive?: boolean;
+	provinceId: string;
+	code: string;
+	name: string;
+	isActive?: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class CreateProvinceCommand implements ICreateProvinceCommand {
-    code!: string;
-    name!: string;
-    isActive?: boolean;
+	code!: string;
+	name!: string;
+	isActive?: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ICreateProvinceCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: ICreateProvinceCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.code = _data["code"];
-            this.name = _data["name"];
-            this.isActive = _data["isActive"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.code = _data["code"];
+			this.name = _data["name"];
+			this.isActive = _data["isActive"];
+		}
+	}
 
-    static fromJS(data: any): CreateProvinceCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new CreateProvinceCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): CreateProvinceCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new CreateProvinceCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["code"] = this.code;
-        data["name"] = this.name;
-        data["isActive"] = this.isActive;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["code"] = this.code;
+		data["name"] = this.name;
+		data["isActive"] = this.isActive;
+		return data;
+	}
 }
 
 export interface ICreateProvinceCommand {
-    code: string;
-    name: string;
-    isActive?: boolean;
+	code: string;
+	name: string;
+	isActive?: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class CreateSalonCommand implements ICreateSalonCommand {
-    name!: string;
-    slug!: string;
-    timezone!: string;
-    currency!: string;
-    ownerName!: string | undefined;
-    phone!: string | undefined;
-    email!: string | undefined;
-    countryCode!: string | undefined;
-    city!: string | undefined;
-    address!: string | undefined;
-    postalCode!: string | undefined;
-    allowOnlineBooking!: boolean;
-    depositValue!: number;
-    minAdvanceMinutes!: number;
-    maxAdvanceDays!: number;
-    cancellationCutoffMinutes!: number;
-    allowCustomerCancellation!: boolean;
-    businessHours!: SalonBusinessHourInput[];
+	name!: string;
+	slug!: string;
+	timezone!: string;
+	currency!: string;
+	ownerName!: string | undefined;
+	phone!: string | undefined;
+	email!: string | undefined;
+	countryCode!: string | undefined;
+	city!: string | undefined;
+	address!: string | undefined;
+	postalCode!: string | undefined;
+	allowOnlineBooking!: boolean;
+	depositValue!: number;
+	minAdvanceMinutes!: number;
+	maxAdvanceDays!: number;
+	cancellationCutoffMinutes!: number;
+	allowCustomerCancellation!: boolean;
+	businessHours!: SalonBusinessHourInput[];
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ICreateSalonCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-        if (!data) {
-            this.businessHours = [];
-        }
-    }
+	constructor(data?: ICreateSalonCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+		if (!data) {
+			this.businessHours = [];
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.name = _data["name"];
-            this.slug = _data["slug"];
-            this.timezone = _data["timezone"];
-            this.currency = _data["currency"];
-            this.ownerName = _data["ownerName"];
-            this.phone = _data["phone"];
-            this.email = _data["email"];
-            this.countryCode = _data["countryCode"];
-            this.city = _data["city"];
-            this.address = _data["address"];
-            this.postalCode = _data["postalCode"];
-            this.allowOnlineBooking = _data["allowOnlineBooking"];
-            this.depositValue = _data["depositValue"];
-            this.minAdvanceMinutes = _data["minAdvanceMinutes"];
-            this.maxAdvanceDays = _data["maxAdvanceDays"];
-            this.cancellationCutoffMinutes = _data["cancellationCutoffMinutes"];
-            this.allowCustomerCancellation = _data["allowCustomerCancellation"];
-            if (Array.isArray(_data["businessHours"])) {
-                this.businessHours = [] as any;
-                for (let item of _data["businessHours"])
-                    this.businessHours!.push(SalonBusinessHourInput.fromJS(item));
-            }
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.name = _data["name"];
+			this.slug = _data["slug"];
+			this.timezone = _data["timezone"];
+			this.currency = _data["currency"];
+			this.ownerName = _data["ownerName"];
+			this.phone = _data["phone"];
+			this.email = _data["email"];
+			this.countryCode = _data["countryCode"];
+			this.city = _data["city"];
+			this.address = _data["address"];
+			this.postalCode = _data["postalCode"];
+			this.allowOnlineBooking = _data["allowOnlineBooking"];
+			this.depositValue = _data["depositValue"];
+			this.minAdvanceMinutes = _data["minAdvanceMinutes"];
+			this.maxAdvanceDays = _data["maxAdvanceDays"];
+			this.cancellationCutoffMinutes = _data["cancellationCutoffMinutes"];
+			this.allowCustomerCancellation = _data["allowCustomerCancellation"];
+			if (Array.isArray(_data["businessHours"])) {
+				this.businessHours = [] as any;
+				for (let item of _data["businessHours"]) this.businessHours!.push(SalonBusinessHourInput.fromJS(item));
+			}
+		}
+	}
 
-    static fromJS(data: any): CreateSalonCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new CreateSalonCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): CreateSalonCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new CreateSalonCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["name"] = this.name;
-        data["slug"] = this.slug;
-        data["timezone"] = this.timezone;
-        data["currency"] = this.currency;
-        data["ownerName"] = this.ownerName;
-        data["phone"] = this.phone;
-        data["email"] = this.email;
-        data["countryCode"] = this.countryCode;
-        data["city"] = this.city;
-        data["address"] = this.address;
-        data["postalCode"] = this.postalCode;
-        data["allowOnlineBooking"] = this.allowOnlineBooking;
-        data["depositValue"] = this.depositValue;
-        data["minAdvanceMinutes"] = this.minAdvanceMinutes;
-        data["maxAdvanceDays"] = this.maxAdvanceDays;
-        data["cancellationCutoffMinutes"] = this.cancellationCutoffMinutes;
-        data["allowCustomerCancellation"] = this.allowCustomerCancellation;
-        if (Array.isArray(this.businessHours)) {
-            data["businessHours"] = [];
-            for (let item of this.businessHours)
-                data["businessHours"].push(item ? item.toJSON() : undefined as any);
-        }
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["name"] = this.name;
+		data["slug"] = this.slug;
+		data["timezone"] = this.timezone;
+		data["currency"] = this.currency;
+		data["ownerName"] = this.ownerName;
+		data["phone"] = this.phone;
+		data["email"] = this.email;
+		data["countryCode"] = this.countryCode;
+		data["city"] = this.city;
+		data["address"] = this.address;
+		data["postalCode"] = this.postalCode;
+		data["allowOnlineBooking"] = this.allowOnlineBooking;
+		data["depositValue"] = this.depositValue;
+		data["minAdvanceMinutes"] = this.minAdvanceMinutes;
+		data["maxAdvanceDays"] = this.maxAdvanceDays;
+		data["cancellationCutoffMinutes"] = this.cancellationCutoffMinutes;
+		data["allowCustomerCancellation"] = this.allowCustomerCancellation;
+		if (Array.isArray(this.businessHours)) {
+			data["businessHours"] = [];
+			for (let item of this.businessHours) data["businessHours"].push(item ? item.toJSON() : (undefined as any));
+		}
+		return data;
+	}
 }
 
 export interface ICreateSalonCommand {
-    name: string;
-    slug: string;
-    timezone: string;
-    currency: string;
-    ownerName: string | undefined;
-    phone: string | undefined;
-    email: string | undefined;
-    countryCode: string | undefined;
-    city: string | undefined;
-    address: string | undefined;
-    postalCode: string | undefined;
-    allowOnlineBooking: boolean;
-    depositValue: number;
-    minAdvanceMinutes: number;
-    maxAdvanceDays: number;
-    cancellationCutoffMinutes: number;
-    allowCustomerCancellation: boolean;
-    businessHours: SalonBusinessHourInput[];
+	name: string;
+	slug: string;
+	timezone: string;
+	currency: string;
+	ownerName: string | undefined;
+	phone: string | undefined;
+	email: string | undefined;
+	countryCode: string | undefined;
+	city: string | undefined;
+	address: string | undefined;
+	postalCode: string | undefined;
+	allowOnlineBooking: boolean;
+	depositValue: number;
+	minAdvanceMinutes: number;
+	maxAdvanceDays: number;
+	cancellationCutoffMinutes: number;
+	allowCustomerCancellation: boolean;
+	businessHours: SalonBusinessHourInput[];
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class CreateSalonServiceCommand implements ICreateSalonServiceCommand {
-    salonId!: string;
-    name!: string;
-    description!: string | undefined;
-    categoryName!: string | undefined;
-    defaultDurationMinutes!: number;
-    defaultPriceAmount!: number;
-    depositValue!: number | undefined;
-    staffServices!: StaffServiceInput[];
+	salonId!: string;
+	name!: string;
+	description!: string | undefined;
+	categoryName!: string | undefined;
+	defaultDurationMinutes!: number;
+	defaultPriceAmount!: number;
+	depositValue!: number | undefined;
+	staffServices!: StaffServiceInput[];
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ICreateSalonServiceCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-        if (!data) {
-            this.staffServices = [];
-        }
-    }
+	constructor(data?: ICreateSalonServiceCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+		if (!data) {
+			this.staffServices = [];
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.salonId = _data["salonId"];
-            this.name = _data["name"];
-            this.description = _data["description"];
-            this.categoryName = _data["categoryName"];
-            this.defaultDurationMinutes = _data["defaultDurationMinutes"];
-            this.defaultPriceAmount = _data["defaultPriceAmount"];
-            this.depositValue = _data["depositValue"];
-            if (Array.isArray(_data["staffServices"])) {
-                this.staffServices = [] as any;
-                for (let item of _data["staffServices"])
-                    this.staffServices!.push(StaffServiceInput.fromJS(item));
-            }
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.salonId = _data["salonId"];
+			this.name = _data["name"];
+			this.description = _data["description"];
+			this.categoryName = _data["categoryName"];
+			this.defaultDurationMinutes = _data["defaultDurationMinutes"];
+			this.defaultPriceAmount = _data["defaultPriceAmount"];
+			this.depositValue = _data["depositValue"];
+			if (Array.isArray(_data["staffServices"])) {
+				this.staffServices = [] as any;
+				for (let item of _data["staffServices"]) this.staffServices!.push(StaffServiceInput.fromJS(item));
+			}
+		}
+	}
 
-    static fromJS(data: any): CreateSalonServiceCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new CreateSalonServiceCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): CreateSalonServiceCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new CreateSalonServiceCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["salonId"] = this.salonId;
-        data["name"] = this.name;
-        data["description"] = this.description;
-        data["categoryName"] = this.categoryName;
-        data["defaultDurationMinutes"] = this.defaultDurationMinutes;
-        data["defaultPriceAmount"] = this.defaultPriceAmount;
-        data["depositValue"] = this.depositValue;
-        if (Array.isArray(this.staffServices)) {
-            data["staffServices"] = [];
-            for (let item of this.staffServices)
-                data["staffServices"].push(item ? item.toJSON() : undefined as any);
-        }
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["salonId"] = this.salonId;
+		data["name"] = this.name;
+		data["description"] = this.description;
+		data["categoryName"] = this.categoryName;
+		data["defaultDurationMinutes"] = this.defaultDurationMinutes;
+		data["defaultPriceAmount"] = this.defaultPriceAmount;
+		data["depositValue"] = this.depositValue;
+		if (Array.isArray(this.staffServices)) {
+			data["staffServices"] = [];
+			for (let item of this.staffServices) data["staffServices"].push(item ? item.toJSON() : (undefined as any));
+		}
+		return data;
+	}
 }
 
 export interface ICreateSalonServiceCommand {
-    salonId: string;
-    name: string;
-    description: string | undefined;
-    categoryName: string | undefined;
-    defaultDurationMinutes: number;
-    defaultPriceAmount: number;
-    depositValue: number | undefined;
-    staffServices: StaffServiceInput[];
+	salonId: string;
+	name: string;
+	description: string | undefined;
+	categoryName: string | undefined;
+	defaultDurationMinutes: number;
+	defaultPriceAmount: number;
+	depositValue: number | undefined;
+	staffServices: StaffServiceInput[];
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class FindBookingAvailabilityQuery implements IFindBookingAvailabilityQuery {
-    salonId!: string;
-    services!: BookingServiceSelection[];
+	salonId!: string;
+	services!: BookingServiceSelection[];
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IFindBookingAvailabilityQuery) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-        if (!data) {
-            this.services = [];
-        }
-    }
+	constructor(data?: IFindBookingAvailabilityQuery) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+		if (!data) {
+			this.services = [];
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.salonId = _data["salonId"];
-            if (Array.isArray(_data["services"])) {
-                this.services = [] as any;
-                for (let item of _data["services"])
-                    this.services!.push(BookingServiceSelection.fromJS(item));
-            }
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.salonId = _data["salonId"];
+			if (Array.isArray(_data["services"])) {
+				this.services = [] as any;
+				for (let item of _data["services"]) this.services!.push(BookingServiceSelection.fromJS(item));
+			}
+		}
+	}
 
-    static fromJS(data: any): FindBookingAvailabilityQuery {
-        data = typeof data === 'object' ? data : {};
-        let result = new FindBookingAvailabilityQuery();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): FindBookingAvailabilityQuery {
+		data = typeof data === "object" ? data : {};
+		let result = new FindBookingAvailabilityQuery();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["salonId"] = this.salonId;
-        if (Array.isArray(this.services)) {
-            data["services"] = [];
-            for (let item of this.services)
-                data["services"].push(item ? item.toJSON() : undefined as any);
-        }
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["salonId"] = this.salonId;
+		if (Array.isArray(this.services)) {
+			data["services"] = [];
+			for (let item of this.services) data["services"].push(item ? item.toJSON() : (undefined as any));
+		}
+		return data;
+	}
 }
 
 export interface IFindBookingAvailabilityQuery {
-    salonId: string;
-    services: BookingServiceSelection[];
+	salonId: string;
+	services: BookingServiceSelection[];
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class ForgotPasswordRequest implements IForgotPasswordRequest {
-    email!: string;
+	email!: string;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IForgotPasswordRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IForgotPasswordRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.email = _data["email"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.email = _data["email"];
+		}
+	}
 
-    static fromJS(data: any): ForgotPasswordRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new ForgotPasswordRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): ForgotPasswordRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new ForgotPasswordRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["email"] = this.email;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["email"] = this.email;
+		return data;
+	}
 }
 
 export interface IForgotPasswordRequest {
-    email: string;
+	email: string;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class HttpValidationProblemDetails implements IHttpValidationProblemDetails {
-    type?: string | undefined;
-    title?: string | undefined;
-    status?: number | undefined;
-    detail?: string | undefined;
-    instance?: string | undefined;
-    errors?: { [key: string]: string[]; };
+	type?: string | undefined;
+	title?: string | undefined;
+	status?: number | undefined;
+	detail?: string | undefined;
+	instance?: string | undefined;
+	errors?: { [key: string]: string[] };
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IHttpValidationProblemDetails) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IHttpValidationProblemDetails) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.type = _data["type"];
-            this.title = _data["title"];
-            this.status = _data["status"];
-            this.detail = _data["detail"];
-            this.instance = _data["instance"];
-            if (_data["errors"]) {
-                this.errors = {} as any;
-                for (let key in _data["errors"]) {
-                    if (_data["errors"].hasOwnProperty(key))
-                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
-                }
-            }
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.type = _data["type"];
+			this.title = _data["title"];
+			this.status = _data["status"];
+			this.detail = _data["detail"];
+			this.instance = _data["instance"];
+			if (_data["errors"]) {
+				this.errors = {} as any;
+				for (let key in _data["errors"]) {
+					if (_data["errors"].hasOwnProperty(key))
+						(this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+				}
+			}
+		}
+	}
 
-    static fromJS(data: any): HttpValidationProblemDetails {
-        data = typeof data === 'object' ? data : {};
-        let result = new HttpValidationProblemDetails();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): HttpValidationProblemDetails {
+		data = typeof data === "object" ? data : {};
+		let result = new HttpValidationProblemDetails();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["type"] = this.type;
-        data["title"] = this.title;
-        data["status"] = this.status;
-        data["detail"] = this.detail;
-        data["instance"] = this.instance;
-        if (this.errors) {
-            data["errors"] = {};
-            for (let key in this.errors) {
-                if (this.errors.hasOwnProperty(key))
-                    (data["errors"] as any)[key] = (this.errors as any)[key];
-            }
-        }
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["type"] = this.type;
+		data["title"] = this.title;
+		data["status"] = this.status;
+		data["detail"] = this.detail;
+		data["instance"] = this.instance;
+		if (this.errors) {
+			data["errors"] = {};
+			for (let key in this.errors) {
+				if (this.errors.hasOwnProperty(key)) (data["errors"] as any)[key] = (this.errors as any)[key];
+			}
+		}
+		return data;
+	}
 }
 
 export interface IHttpValidationProblemDetails {
-    type?: string | undefined;
-    title?: string | undefined;
-    status?: number | undefined;
-    detail?: string | undefined;
-    instance?: string | undefined;
-    errors?: { [key: string]: string[]; };
+	type?: string | undefined;
+	title?: string | undefined;
+	status?: number | undefined;
+	detail?: string | undefined;
+	instance?: string | undefined;
+	errors?: { [key: string]: string[] };
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class InfoRequest implements IInfoRequest {
-    newEmail?: string | undefined;
-    newPassword?: string | undefined;
-    oldPassword?: string | undefined;
+	newEmail?: string | undefined;
+	newPassword?: string | undefined;
+	oldPassword?: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IInfoRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IInfoRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.newEmail = _data["newEmail"];
-            this.newPassword = _data["newPassword"];
-            this.oldPassword = _data["oldPassword"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.newEmail = _data["newEmail"];
+			this.newPassword = _data["newPassword"];
+			this.oldPassword = _data["oldPassword"];
+		}
+	}
 
-    static fromJS(data: any): InfoRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new InfoRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): InfoRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new InfoRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["newEmail"] = this.newEmail;
-        data["newPassword"] = this.newPassword;
-        data["oldPassword"] = this.oldPassword;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["newEmail"] = this.newEmail;
+		data["newPassword"] = this.newPassword;
+		data["oldPassword"] = this.oldPassword;
+		return data;
+	}
 }
 
 export interface IInfoRequest {
-    newEmail?: string | undefined;
-    newPassword?: string | undefined;
-    oldPassword?: string | undefined;
+	newEmail?: string | undefined;
+	newPassword?: string | undefined;
+	oldPassword?: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class InfoResponse implements IInfoResponse {
-    email!: string;
-    isEmailConfirmed!: boolean;
+	email!: string;
+	isEmailConfirmed!: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IInfoResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IInfoResponse) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.email = _data["email"];
-            this.isEmailConfirmed = _data["isEmailConfirmed"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.email = _data["email"];
+			this.isEmailConfirmed = _data["isEmailConfirmed"];
+		}
+	}
 
-    static fromJS(data: any): InfoResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new InfoResponse();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): InfoResponse {
+		data = typeof data === "object" ? data : {};
+		let result = new InfoResponse();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["email"] = this.email;
-        data["isEmailConfirmed"] = this.isEmailConfirmed;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["email"] = this.email;
+		data["isEmailConfirmed"] = this.isEmailConfirmed;
+		return data;
+	}
 }
 
 export interface IInfoResponse {
-    email: string;
-    isEmailConfirmed: boolean;
+	email: string;
+	isEmailConfirmed: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class LoginRequest implements ILoginRequest {
-    email!: string;
-    password!: string;
-    twoFactorCode?: string | undefined;
-    twoFactorRecoveryCode?: string | undefined;
+	email!: string;
+	password!: string;
+	twoFactorCode?: string | undefined;
+	twoFactorRecoveryCode?: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ILoginRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: ILoginRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.email = _data["email"];
-            this.password = _data["password"];
-            this.twoFactorCode = _data["twoFactorCode"];
-            this.twoFactorRecoveryCode = _data["twoFactorRecoveryCode"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.email = _data["email"];
+			this.password = _data["password"];
+			this.twoFactorCode = _data["twoFactorCode"];
+			this.twoFactorRecoveryCode = _data["twoFactorRecoveryCode"];
+		}
+	}
 
-    static fromJS(data: any): LoginRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new LoginRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): LoginRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new LoginRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["email"] = this.email;
-        data["password"] = this.password;
-        data["twoFactorCode"] = this.twoFactorCode;
-        data["twoFactorRecoveryCode"] = this.twoFactorRecoveryCode;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["email"] = this.email;
+		data["password"] = this.password;
+		data["twoFactorCode"] = this.twoFactorCode;
+		data["twoFactorRecoveryCode"] = this.twoFactorRecoveryCode;
+		return data;
+	}
 }
 
 export interface ILoginRequest {
-    email: string;
-    password: string;
-    twoFactorCode?: string | undefined;
-    twoFactorRecoveryCode?: string | undefined;
+	email: string;
+	password: string;
+	twoFactorCode?: string | undefined;
+	twoFactorRecoveryCode?: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class RefreshRequest implements IRefreshRequest {
-    refreshToken!: string;
+	refreshToken!: string;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IRefreshRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IRefreshRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.refreshToken = _data["refreshToken"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.refreshToken = _data["refreshToken"];
+		}
+	}
 
-    static fromJS(data: any): RefreshRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new RefreshRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): RefreshRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new RefreshRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["refreshToken"] = this.refreshToken;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["refreshToken"] = this.refreshToken;
+		return data;
+	}
 }
 
 export interface IRefreshRequest {
-    refreshToken: string;
+	refreshToken: string;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class RegisterManualPaymentRequest implements IRegisterManualPaymentRequest {
-    salonId!: string;
-    idempotencyKey!: string;
-    amount!: number;
-    currency!: string;
-    reference!: string | undefined;
+	salonId!: string;
+	idempotencyKey!: string;
+	amount!: number;
+	currency!: string;
+	reference!: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IRegisterManualPaymentRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IRegisterManualPaymentRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.salonId = _data["salonId"];
-            this.idempotencyKey = _data["idempotencyKey"];
-            this.amount = _data["amount"];
-            this.currency = _data["currency"];
-            this.reference = _data["reference"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.salonId = _data["salonId"];
+			this.idempotencyKey = _data["idempotencyKey"];
+			this.amount = _data["amount"];
+			this.currency = _data["currency"];
+			this.reference = _data["reference"];
+		}
+	}
 
-    static fromJS(data: any): RegisterManualPaymentRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new RegisterManualPaymentRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): RegisterManualPaymentRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new RegisterManualPaymentRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["salonId"] = this.salonId;
-        data["idempotencyKey"] = this.idempotencyKey;
-        data["amount"] = this.amount;
-        data["currency"] = this.currency;
-        data["reference"] = this.reference;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["salonId"] = this.salonId;
+		data["idempotencyKey"] = this.idempotencyKey;
+		data["amount"] = this.amount;
+		data["currency"] = this.currency;
+		data["reference"] = this.reference;
+		return data;
+	}
 }
 
 export interface IRegisterManualPaymentRequest {
-    salonId: string;
-    idempotencyKey: string;
-    amount: number;
-    currency: string;
-    reference: string | undefined;
+	salonId: string;
+	idempotencyKey: string;
+	amount: number;
+	currency: string;
+	reference: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class RegisterRequest implements IRegisterRequest {
-    email!: string;
-    password!: string;
+	email!: string;
+	password!: string;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IRegisterRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IRegisterRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.email = _data["email"];
-            this.password = _data["password"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.email = _data["email"];
+			this.password = _data["password"];
+		}
+	}
 
-    static fromJS(data: any): RegisterRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new RegisterRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): RegisterRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new RegisterRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["email"] = this.email;
-        data["password"] = this.password;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["email"] = this.email;
+		data["password"] = this.password;
+		return data;
+	}
 }
 
 export interface IRegisterRequest {
-    email: string;
-    password: string;
+	email: string;
+	password: string;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class ResendConfirmationEmailRequest implements IResendConfirmationEmailRequest {
-    email!: string;
+	email!: string;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IResendConfirmationEmailRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IResendConfirmationEmailRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.email = _data["email"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.email = _data["email"];
+		}
+	}
 
-    static fromJS(data: any): ResendConfirmationEmailRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new ResendConfirmationEmailRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): ResendConfirmationEmailRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new ResendConfirmationEmailRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["email"] = this.email;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["email"] = this.email;
+		return data;
+	}
 }
 
 export interface IResendConfirmationEmailRequest {
-    email: string;
+	email: string;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class ResetPasswordRequest implements IResetPasswordRequest {
-    email!: string;
-    resetCode!: string;
-    newPassword!: string;
+	email!: string;
+	resetCode!: string;
+	newPassword!: string;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IResetPasswordRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IResetPasswordRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.email = _data["email"];
-            this.resetCode = _data["resetCode"];
-            this.newPassword = _data["newPassword"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.email = _data["email"];
+			this.resetCode = _data["resetCode"];
+			this.newPassword = _data["newPassword"];
+		}
+	}
 
-    static fromJS(data: any): ResetPasswordRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new ResetPasswordRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): ResetPasswordRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new ResetPasswordRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["email"] = this.email;
-        data["resetCode"] = this.resetCode;
-        data["newPassword"] = this.newPassword;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["email"] = this.email;
+		data["resetCode"] = this.resetCode;
+		data["newPassword"] = this.newPassword;
+		return data;
+	}
 }
 
 export interface IResetPasswordRequest {
-    email: string;
-    resetCode: string;
-    newPassword: string;
+	email: string;
+	resetCode: string;
+	newPassword: string;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class SalonBusinessHourInput implements ISalonBusinessHourInput {
-    weekday!: number;
-    opensAt!: string;
-    closesAt!: string;
+	weekday!: number;
+	opensAt!: string;
+	closesAt!: string;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ISalonBusinessHourInput) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: ISalonBusinessHourInput) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.weekday = _data["weekday"];
-            this.opensAt = _data["opensAt"];
-            this.closesAt = _data["closesAt"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.weekday = _data["weekday"];
+			this.opensAt = _data["opensAt"];
+			this.closesAt = _data["closesAt"];
+		}
+	}
 
-    static fromJS(data: any): SalonBusinessHourInput {
-        data = typeof data === 'object' ? data : {};
-        let result = new SalonBusinessHourInput();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): SalonBusinessHourInput {
+		data = typeof data === "object" ? data : {};
+		let result = new SalonBusinessHourInput();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["weekday"] = this.weekday;
-        data["opensAt"] = this.opensAt;
-        data["closesAt"] = this.closesAt;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["weekday"] = this.weekday;
+		data["opensAt"] = this.opensAt;
+		data["closesAt"] = this.closesAt;
+		return data;
+	}
 }
 
 export interface ISalonBusinessHourInput {
-    weekday: number;
-    opensAt: string;
-    closesAt: string;
+	weekday: number;
+	opensAt: string;
+	closesAt: string;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class SalonClosureRequest implements ISalonClosureRequest {
-    startsAt!: Date;
-    endsAt!: Date;
-    reason!: string | undefined;
+	startsAt!: Date;
+	endsAt!: Date;
+	reason!: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ISalonClosureRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: ISalonClosureRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.startsAt = _data["startsAt"] ? new Date(_data["startsAt"].toString()) : undefined as any;
-            this.endsAt = _data["endsAt"] ? new Date(_data["endsAt"].toString()) : undefined as any;
-            this.reason = _data["reason"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.startsAt = _data["startsAt"] ? new Date(_data["startsAt"].toString()) : (undefined as any);
+			this.endsAt = _data["endsAt"] ? new Date(_data["endsAt"].toString()) : (undefined as any);
+			this.reason = _data["reason"];
+		}
+	}
 
-    static fromJS(data: any): SalonClosureRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new SalonClosureRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): SalonClosureRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new SalonClosureRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["startsAt"] = this.startsAt ? this.startsAt.toISOString() : undefined as any;
-        data["endsAt"] = this.endsAt ? this.endsAt.toISOString() : undefined as any;
-        data["reason"] = this.reason;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["startsAt"] = this.startsAt ? this.startsAt.toISOString() : (undefined as any);
+		data["endsAt"] = this.endsAt ? this.endsAt.toISOString() : (undefined as any);
+		data["reason"] = this.reason;
+		return data;
+	}
 }
 
 export interface ISalonClosureRequest {
-    startsAt: Date;
-    endsAt: Date;
-    reason: string | undefined;
+	startsAt: Date;
+	endsAt: Date;
+	reason: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class SetMySalonScheduleCommand implements ISetMySalonScheduleCommand {
-    salonId!: string;
-    isBookable!: boolean;
-    acceptsOnline!: boolean;
-    workingHours!: StaffWorkingHourInput[];
-    offerings!: StaffOfferingInput[];
+	salonId!: string;
+	isBookable!: boolean;
+	acceptsOnline!: boolean;
+	workingHours!: StaffWorkingHourInput[];
+	offerings!: StaffOfferingInput[];
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ISetMySalonScheduleCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-        if (!data) {
-            this.workingHours = [];
-            this.offerings = [];
-        }
-    }
+	constructor(data?: ISetMySalonScheduleCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+		if (!data) {
+			this.workingHours = [];
+			this.offerings = [];
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.salonId = _data["salonId"];
-            this.isBookable = _data["isBookable"];
-            this.acceptsOnline = _data["acceptsOnline"];
-            if (Array.isArray(_data["workingHours"])) {
-                this.workingHours = [] as any;
-                for (let item of _data["workingHours"])
-                    this.workingHours!.push(StaffWorkingHourInput.fromJS(item));
-            }
-            if (Array.isArray(_data["offerings"])) {
-                this.offerings = [] as any;
-                for (let item of _data["offerings"])
-                    this.offerings!.push(StaffOfferingInput.fromJS(item));
-            }
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.salonId = _data["salonId"];
+			this.isBookable = _data["isBookable"];
+			this.acceptsOnline = _data["acceptsOnline"];
+			if (Array.isArray(_data["workingHours"])) {
+				this.workingHours = [] as any;
+				for (let item of _data["workingHours"]) this.workingHours!.push(StaffWorkingHourInput.fromJS(item));
+			}
+			if (Array.isArray(_data["offerings"])) {
+				this.offerings = [] as any;
+				for (let item of _data["offerings"]) this.offerings!.push(StaffOfferingInput.fromJS(item));
+			}
+		}
+	}
 
-    static fromJS(data: any): SetMySalonScheduleCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new SetMySalonScheduleCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): SetMySalonScheduleCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new SetMySalonScheduleCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["salonId"] = this.salonId;
-        data["isBookable"] = this.isBookable;
-        data["acceptsOnline"] = this.acceptsOnline;
-        if (Array.isArray(this.workingHours)) {
-            data["workingHours"] = [];
-            for (let item of this.workingHours)
-                data["workingHours"].push(item ? item.toJSON() : undefined as any);
-        }
-        if (Array.isArray(this.offerings)) {
-            data["offerings"] = [];
-            for (let item of this.offerings)
-                data["offerings"].push(item ? item.toJSON() : undefined as any);
-        }
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["salonId"] = this.salonId;
+		data["isBookable"] = this.isBookable;
+		data["acceptsOnline"] = this.acceptsOnline;
+		if (Array.isArray(this.workingHours)) {
+			data["workingHours"] = [];
+			for (let item of this.workingHours) data["workingHours"].push(item ? item.toJSON() : (undefined as any));
+		}
+		if (Array.isArray(this.offerings)) {
+			data["offerings"] = [];
+			for (let item of this.offerings) data["offerings"].push(item ? item.toJSON() : (undefined as any));
+		}
+		return data;
+	}
 }
 
 export interface ISetMySalonScheduleCommand {
-    salonId: string;
-    isBookable: boolean;
-    acceptsOnline: boolean;
-    workingHours: StaffWorkingHourInput[];
-    offerings: StaffOfferingInput[];
+	salonId: string;
+	isBookable: boolean;
+	acceptsOnline: boolean;
+	workingHours: StaffWorkingHourInput[];
+	offerings: StaffOfferingInput[];
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class StaffOfferingInput implements IStaffOfferingInput {
-    serviceId!: string;
-    durationMinutes!: number;
-    priceAmount!: number;
-    bufferBeforeMinutes?: number;
-    bufferAfterMinutes?: number;
+	serviceId!: string;
+	durationMinutes!: number;
+	priceAmount!: number;
+	bufferBeforeMinutes?: number;
+	bufferAfterMinutes?: number;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IStaffOfferingInput) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IStaffOfferingInput) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.serviceId = _data["serviceId"];
-            this.durationMinutes = _data["durationMinutes"];
-            this.priceAmount = _data["priceAmount"];
-            this.bufferBeforeMinutes = _data["bufferBeforeMinutes"];
-            this.bufferAfterMinutes = _data["bufferAfterMinutes"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.serviceId = _data["serviceId"];
+			this.durationMinutes = _data["durationMinutes"];
+			this.priceAmount = _data["priceAmount"];
+			this.bufferBeforeMinutes = _data["bufferBeforeMinutes"];
+			this.bufferAfterMinutes = _data["bufferAfterMinutes"];
+		}
+	}
 
-    static fromJS(data: any): StaffOfferingInput {
-        data = typeof data === 'object' ? data : {};
-        let result = new StaffOfferingInput();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): StaffOfferingInput {
+		data = typeof data === "object" ? data : {};
+		let result = new StaffOfferingInput();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["serviceId"] = this.serviceId;
-        data["durationMinutes"] = this.durationMinutes;
-        data["priceAmount"] = this.priceAmount;
-        data["bufferBeforeMinutes"] = this.bufferBeforeMinutes;
-        data["bufferAfterMinutes"] = this.bufferAfterMinutes;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["serviceId"] = this.serviceId;
+		data["durationMinutes"] = this.durationMinutes;
+		data["priceAmount"] = this.priceAmount;
+		data["bufferBeforeMinutes"] = this.bufferBeforeMinutes;
+		data["bufferAfterMinutes"] = this.bufferAfterMinutes;
+		return data;
+	}
 }
 
 export interface IStaffOfferingInput {
-    serviceId: string;
-    durationMinutes: number;
-    priceAmount: number;
-    bufferBeforeMinutes?: number;
-    bufferAfterMinutes?: number;
+	serviceId: string;
+	durationMinutes: number;
+	priceAmount: number;
+	bufferBeforeMinutes?: number;
+	bufferAfterMinutes?: number;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class StaffServiceInput implements IStaffServiceInput {
-    staffMembershipId!: string;
-    durationMinutes!: number;
-    priceAmount!: number;
-    bufferBeforeMinutes?: number;
-    bufferAfterMinutes?: number;
+	staffMembershipId!: string;
+	durationMinutes!: number;
+	priceAmount!: number;
+	bufferBeforeMinutes?: number;
+	bufferAfterMinutes?: number;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IStaffServiceInput) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IStaffServiceInput) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.staffMembershipId = _data["staffMembershipId"];
-            this.durationMinutes = _data["durationMinutes"];
-            this.priceAmount = _data["priceAmount"];
-            this.bufferBeforeMinutes = _data["bufferBeforeMinutes"];
-            this.bufferAfterMinutes = _data["bufferAfterMinutes"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.staffMembershipId = _data["staffMembershipId"];
+			this.durationMinutes = _data["durationMinutes"];
+			this.priceAmount = _data["priceAmount"];
+			this.bufferBeforeMinutes = _data["bufferBeforeMinutes"];
+			this.bufferAfterMinutes = _data["bufferAfterMinutes"];
+		}
+	}
 
-    static fromJS(data: any): StaffServiceInput {
-        data = typeof data === 'object' ? data : {};
-        let result = new StaffServiceInput();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): StaffServiceInput {
+		data = typeof data === "object" ? data : {};
+		let result = new StaffServiceInput();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["staffMembershipId"] = this.staffMembershipId;
-        data["durationMinutes"] = this.durationMinutes;
-        data["priceAmount"] = this.priceAmount;
-        data["bufferBeforeMinutes"] = this.bufferBeforeMinutes;
-        data["bufferAfterMinutes"] = this.bufferAfterMinutes;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["staffMembershipId"] = this.staffMembershipId;
+		data["durationMinutes"] = this.durationMinutes;
+		data["priceAmount"] = this.priceAmount;
+		data["bufferBeforeMinutes"] = this.bufferBeforeMinutes;
+		data["bufferAfterMinutes"] = this.bufferAfterMinutes;
+		return data;
+	}
 }
 
 export interface IStaffServiceInput {
-    staffMembershipId: string;
-    durationMinutes: number;
-    priceAmount: number;
-    bufferBeforeMinutes?: number;
-    bufferAfterMinutes?: number;
+	staffMembershipId: string;
+	durationMinutes: number;
+	priceAmount: number;
+	bufferBeforeMinutes?: number;
+	bufferAfterMinutes?: number;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class StaffTimeOffRequest implements IStaffTimeOffRequest {
-    startsAt!: Date;
-    endsAt!: Date;
-    reason!: string | undefined;
+	startsAt!: Date;
+	endsAt!: Date;
+	reason!: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IStaffTimeOffRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IStaffTimeOffRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.startsAt = _data["startsAt"] ? new Date(_data["startsAt"].toString()) : undefined as any;
-            this.endsAt = _data["endsAt"] ? new Date(_data["endsAt"].toString()) : undefined as any;
-            this.reason = _data["reason"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.startsAt = _data["startsAt"] ? new Date(_data["startsAt"].toString()) : (undefined as any);
+			this.endsAt = _data["endsAt"] ? new Date(_data["endsAt"].toString()) : (undefined as any);
+			this.reason = _data["reason"];
+		}
+	}
 
-    static fromJS(data: any): StaffTimeOffRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new StaffTimeOffRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): StaffTimeOffRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new StaffTimeOffRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["startsAt"] = this.startsAt ? this.startsAt.toISOString() : undefined as any;
-        data["endsAt"] = this.endsAt ? this.endsAt.toISOString() : undefined as any;
-        data["reason"] = this.reason;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["startsAt"] = this.startsAt ? this.startsAt.toISOString() : (undefined as any);
+		data["endsAt"] = this.endsAt ? this.endsAt.toISOString() : (undefined as any);
+		data["reason"] = this.reason;
+		return data;
+	}
 }
 
 export interface IStaffTimeOffRequest {
-    startsAt: Date;
-    endsAt: Date;
-    reason: string | undefined;
+	startsAt: Date;
+	endsAt: Date;
+	reason: string | undefined;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class StaffWorkingHourInput implements IStaffWorkingHourInput {
-    weekday!: number;
-    startsAt!: string;
-    endsAt!: string;
+	weekday!: number;
+	startsAt!: string;
+	endsAt!: string;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IStaffWorkingHourInput) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IStaffWorkingHourInput) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.weekday = _data["weekday"];
-            this.startsAt = _data["startsAt"];
-            this.endsAt = _data["endsAt"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.weekday = _data["weekday"];
+			this.startsAt = _data["startsAt"];
+			this.endsAt = _data["endsAt"];
+		}
+	}
 
-    static fromJS(data: any): StaffWorkingHourInput {
-        data = typeof data === 'object' ? data : {};
-        let result = new StaffWorkingHourInput();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): StaffWorkingHourInput {
+		data = typeof data === "object" ? data : {};
+		let result = new StaffWorkingHourInput();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["weekday"] = this.weekday;
-        data["startsAt"] = this.startsAt;
-        data["endsAt"] = this.endsAt;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["weekday"] = this.weekday;
+		data["startsAt"] = this.startsAt;
+		data["endsAt"] = this.endsAt;
+		return data;
+	}
 }
 
 export interface IStaffWorkingHourInput {
-    weekday: number;
-    startsAt: string;
-    endsAt: string;
+	weekday: number;
+	startsAt: string;
+	endsAt: string;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class TwoFactorRequest implements ITwoFactorRequest {
-    enable?: boolean | undefined;
-    twoFactorCode?: string | undefined;
-    resetSharedKey?: boolean;
-    resetRecoveryCodes?: boolean;
-    forgetMachine?: boolean;
+	enable?: boolean | undefined;
+	twoFactorCode?: string | undefined;
+	resetSharedKey?: boolean;
+	resetRecoveryCodes?: boolean;
+	forgetMachine?: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ITwoFactorRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: ITwoFactorRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.enable = _data["enable"];
-            this.twoFactorCode = _data["twoFactorCode"];
-            this.resetSharedKey = _data["resetSharedKey"];
-            this.resetRecoveryCodes = _data["resetRecoveryCodes"];
-            this.forgetMachine = _data["forgetMachine"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.enable = _data["enable"];
+			this.twoFactorCode = _data["twoFactorCode"];
+			this.resetSharedKey = _data["resetSharedKey"];
+			this.resetRecoveryCodes = _data["resetRecoveryCodes"];
+			this.forgetMachine = _data["forgetMachine"];
+		}
+	}
 
-    static fromJS(data: any): TwoFactorRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new TwoFactorRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): TwoFactorRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new TwoFactorRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["enable"] = this.enable;
-        data["twoFactorCode"] = this.twoFactorCode;
-        data["resetSharedKey"] = this.resetSharedKey;
-        data["resetRecoveryCodes"] = this.resetRecoveryCodes;
-        data["forgetMachine"] = this.forgetMachine;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["enable"] = this.enable;
+		data["twoFactorCode"] = this.twoFactorCode;
+		data["resetSharedKey"] = this.resetSharedKey;
+		data["resetRecoveryCodes"] = this.resetRecoveryCodes;
+		data["forgetMachine"] = this.forgetMachine;
+		return data;
+	}
 }
 
 export interface ITwoFactorRequest {
-    enable?: boolean | undefined;
-    twoFactorCode?: string | undefined;
-    resetSharedKey?: boolean;
-    resetRecoveryCodes?: boolean;
-    forgetMachine?: boolean;
+	enable?: boolean | undefined;
+	twoFactorCode?: string | undefined;
+	resetSharedKey?: boolean;
+	resetRecoveryCodes?: boolean;
+	forgetMachine?: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class TwoFactorResponse implements ITwoFactorResponse {
-    sharedKey!: string;
-    recoveryCodesLeft!: number;
-    recoveryCodes?: string[] | undefined;
-    isTwoFactorEnabled!: boolean;
-    isMachineRemembered!: boolean;
+	sharedKey!: string;
+	recoveryCodesLeft!: number;
+	recoveryCodes?: string[] | undefined;
+	isTwoFactorEnabled!: boolean;
+	isMachineRemembered!: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: ITwoFactorResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: ITwoFactorResponse) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.sharedKey = _data["sharedKey"];
-            this.recoveryCodesLeft = _data["recoveryCodesLeft"];
-            if (Array.isArray(_data["recoveryCodes"])) {
-                this.recoveryCodes = [] as any;
-                for (let item of _data["recoveryCodes"])
-                    this.recoveryCodes!.push(item);
-            }
-            this.isTwoFactorEnabled = _data["isTwoFactorEnabled"];
-            this.isMachineRemembered = _data["isMachineRemembered"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.sharedKey = _data["sharedKey"];
+			this.recoveryCodesLeft = _data["recoveryCodesLeft"];
+			if (Array.isArray(_data["recoveryCodes"])) {
+				this.recoveryCodes = [] as any;
+				for (let item of _data["recoveryCodes"]) this.recoveryCodes!.push(item);
+			}
+			this.isTwoFactorEnabled = _data["isTwoFactorEnabled"];
+			this.isMachineRemembered = _data["isMachineRemembered"];
+		}
+	}
 
-    static fromJS(data: any): TwoFactorResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new TwoFactorResponse();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): TwoFactorResponse {
+		data = typeof data === "object" ? data : {};
+		let result = new TwoFactorResponse();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["sharedKey"] = this.sharedKey;
-        data["recoveryCodesLeft"] = this.recoveryCodesLeft;
-        if (Array.isArray(this.recoveryCodes)) {
-            data["recoveryCodes"] = [];
-            for (let item of this.recoveryCodes)
-                data["recoveryCodes"].push(item);
-        }
-        data["isTwoFactorEnabled"] = this.isTwoFactorEnabled;
-        data["isMachineRemembered"] = this.isMachineRemembered;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["sharedKey"] = this.sharedKey;
+		data["recoveryCodesLeft"] = this.recoveryCodesLeft;
+		if (Array.isArray(this.recoveryCodes)) {
+			data["recoveryCodes"] = [];
+			for (let item of this.recoveryCodes) data["recoveryCodes"].push(item);
+		}
+		data["isTwoFactorEnabled"] = this.isTwoFactorEnabled;
+		data["isMachineRemembered"] = this.isMachineRemembered;
+		return data;
+	}
 }
 
 export interface ITwoFactorResponse {
-    sharedKey: string;
-    recoveryCodesLeft: number;
-    recoveryCodes?: string[] | undefined;
-    isTwoFactorEnabled: boolean;
-    isMachineRemembered: boolean;
+	sharedKey: string;
+	recoveryCodesLeft: number;
+	recoveryCodes?: string[] | undefined;
+	isTwoFactorEnabled: boolean;
+	isMachineRemembered: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class UpdateBaseInfoCommand implements IUpdateBaseInfoCommand {
-    id!: string;
-    catStatusId!: string;
-    code!: string;
-    name!: string;
-    sortOrder!: number;
-    isActive!: boolean;
+	id!: string;
+	catStatusId!: string;
+	code!: string;
+	name!: string;
+	sortOrder!: number;
+	isActive!: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IUpdateBaseInfoCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IUpdateBaseInfoCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.id = _data["id"];
-            this.catStatusId = _data["catStatusId"];
-            this.code = _data["code"];
-            this.name = _data["name"];
-            this.sortOrder = _data["sortOrder"];
-            this.isActive = _data["isActive"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.id = _data["id"];
+			this.catStatusId = _data["catStatusId"];
+			this.code = _data["code"];
+			this.name = _data["name"];
+			this.sortOrder = _data["sortOrder"];
+			this.isActive = _data["isActive"];
+		}
+	}
 
-    static fromJS(data: any): UpdateBaseInfoCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new UpdateBaseInfoCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): UpdateBaseInfoCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new UpdateBaseInfoCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["id"] = this.id;
-        data["catStatusId"] = this.catStatusId;
-        data["code"] = this.code;
-        data["name"] = this.name;
-        data["sortOrder"] = this.sortOrder;
-        data["isActive"] = this.isActive;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["id"] = this.id;
+		data["catStatusId"] = this.catStatusId;
+		data["code"] = this.code;
+		data["name"] = this.name;
+		data["sortOrder"] = this.sortOrder;
+		data["isActive"] = this.isActive;
+		return data;
+	}
 }
 
 export interface IUpdateBaseInfoCommand {
-    id: string;
-    catStatusId: string;
-    code: string;
-    name: string;
-    sortOrder: number;
-    isActive: boolean;
+	id: string;
+	catStatusId: string;
+	code: string;
+	name: string;
+	sortOrder: number;
+	isActive: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class UpdateCatStatusCommand implements IUpdateCatStatusCommand {
-    id!: string;
-    code!: string;
-    name!: string;
-    isActive!: boolean;
+	id!: string;
+	code!: string;
+	name!: string;
+	isActive!: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IUpdateCatStatusCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IUpdateCatStatusCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.id = _data["id"];
-            this.code = _data["code"];
-            this.name = _data["name"];
-            this.isActive = _data["isActive"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.id = _data["id"];
+			this.code = _data["code"];
+			this.name = _data["name"];
+			this.isActive = _data["isActive"];
+		}
+	}
 
-    static fromJS(data: any): UpdateCatStatusCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new UpdateCatStatusCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): UpdateCatStatusCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new UpdateCatStatusCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["id"] = this.id;
-        data["code"] = this.code;
-        data["name"] = this.name;
-        data["isActive"] = this.isActive;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["id"] = this.id;
+		data["code"] = this.code;
+		data["name"] = this.name;
+		data["isActive"] = this.isActive;
+		return data;
+	}
 }
 
 export interface IUpdateCatStatusCommand {
-    id: string;
-    code: string;
-    name: string;
-    isActive: boolean;
+	id: string;
+	code: string;
+	name: string;
+	isActive: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class UpdateCityCommand implements IUpdateCityCommand {
-    id!: string;
-    provinceId!: string;
-    code!: string;
-    name!: string;
-    isActive!: boolean;
+	id!: string;
+	provinceId!: string;
+	code!: string;
+	name!: string;
+	isActive!: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IUpdateCityCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IUpdateCityCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.id = _data["id"];
-            this.provinceId = _data["provinceId"];
-            this.code = _data["code"];
-            this.name = _data["name"];
-            this.isActive = _data["isActive"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.id = _data["id"];
+			this.provinceId = _data["provinceId"];
+			this.code = _data["code"];
+			this.name = _data["name"];
+			this.isActive = _data["isActive"];
+		}
+	}
 
-    static fromJS(data: any): UpdateCityCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new UpdateCityCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): UpdateCityCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new UpdateCityCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["id"] = this.id;
-        data["provinceId"] = this.provinceId;
-        data["code"] = this.code;
-        data["name"] = this.name;
-        data["isActive"] = this.isActive;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["id"] = this.id;
+		data["provinceId"] = this.provinceId;
+		data["code"] = this.code;
+		data["name"] = this.name;
+		data["isActive"] = this.isActive;
+		return data;
+	}
 }
 
 export interface IUpdateCityCommand {
-    id: string;
-    provinceId: string;
-    code: string;
-    name: string;
-    isActive: boolean;
+	id: string;
+	provinceId: string;
+	code: string;
+	name: string;
+	isActive: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class UpdateProvinceCommand implements IUpdateProvinceCommand {
-    id!: string;
-    code!: string;
-    name!: string;
-    isActive!: boolean;
+	id!: string;
+	code!: string;
+	name!: string;
+	isActive!: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IUpdateProvinceCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IUpdateProvinceCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.id = _data["id"];
-            this.code = _data["code"];
-            this.name = _data["name"];
-            this.isActive = _data["isActive"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.id = _data["id"];
+			this.code = _data["code"];
+			this.name = _data["name"];
+			this.isActive = _data["isActive"];
+		}
+	}
 
-    static fromJS(data: any): UpdateProvinceCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new UpdateProvinceCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): UpdateProvinceCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new UpdateProvinceCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["id"] = this.id;
-        data["code"] = this.code;
-        data["name"] = this.name;
-        data["isActive"] = this.isActive;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["id"] = this.id;
+		data["code"] = this.code;
+		data["name"] = this.name;
+		data["isActive"] = this.isActive;
+		return data;
+	}
 }
 
 export interface IUpdateProvinceCommand {
-    id: string;
-    code: string;
-    name: string;
-    isActive: boolean;
+	id: string;
+	code: string;
+	name: string;
+	isActive: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class UpdateSalonServiceCommand implements IUpdateSalonServiceCommand {
-    salonId!: string;
-    serviceId!: string;
-    name!: string;
-    description!: string | undefined;
-    categoryName!: string | undefined;
-    defaultDurationMinutes!: number;
-    defaultPriceAmount!: number;
-    depositValue!: number | undefined;
-    isActive!: boolean;
-    staffServices!: StaffServiceInput[];
+	salonId!: string;
+	serviceId!: string;
+	name!: string;
+	description!: string | undefined;
+	categoryName!: string | undefined;
+	defaultDurationMinutes!: number;
+	defaultPriceAmount!: number;
+	depositValue!: number | undefined;
+	isActive!: boolean;
+	staffServices!: StaffServiceInput[];
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IUpdateSalonServiceCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-        if (!data) {
-            this.staffServices = [];
-        }
-    }
+	constructor(data?: IUpdateSalonServiceCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+		if (!data) {
+			this.staffServices = [];
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.salonId = _data["salonId"];
-            this.serviceId = _data["serviceId"];
-            this.name = _data["name"];
-            this.description = _data["description"];
-            this.categoryName = _data["categoryName"];
-            this.defaultDurationMinutes = _data["defaultDurationMinutes"];
-            this.defaultPriceAmount = _data["defaultPriceAmount"];
-            this.depositValue = _data["depositValue"];
-            this.isActive = _data["isActive"];
-            if (Array.isArray(_data["staffServices"])) {
-                this.staffServices = [] as any;
-                for (let item of _data["staffServices"])
-                    this.staffServices!.push(StaffServiceInput.fromJS(item));
-            }
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.salonId = _data["salonId"];
+			this.serviceId = _data["serviceId"];
+			this.name = _data["name"];
+			this.description = _data["description"];
+			this.categoryName = _data["categoryName"];
+			this.defaultDurationMinutes = _data["defaultDurationMinutes"];
+			this.defaultPriceAmount = _data["defaultPriceAmount"];
+			this.depositValue = _data["depositValue"];
+			this.isActive = _data["isActive"];
+			if (Array.isArray(_data["staffServices"])) {
+				this.staffServices = [] as any;
+				for (let item of _data["staffServices"]) this.staffServices!.push(StaffServiceInput.fromJS(item));
+			}
+		}
+	}
 
-    static fromJS(data: any): UpdateSalonServiceCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new UpdateSalonServiceCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): UpdateSalonServiceCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new UpdateSalonServiceCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["salonId"] = this.salonId;
-        data["serviceId"] = this.serviceId;
-        data["name"] = this.name;
-        data["description"] = this.description;
-        data["categoryName"] = this.categoryName;
-        data["defaultDurationMinutes"] = this.defaultDurationMinutes;
-        data["defaultPriceAmount"] = this.defaultPriceAmount;
-        data["depositValue"] = this.depositValue;
-        data["isActive"] = this.isActive;
-        if (Array.isArray(this.staffServices)) {
-            data["staffServices"] = [];
-            for (let item of this.staffServices)
-                data["staffServices"].push(item ? item.toJSON() : undefined as any);
-        }
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["salonId"] = this.salonId;
+		data["serviceId"] = this.serviceId;
+		data["name"] = this.name;
+		data["description"] = this.description;
+		data["categoryName"] = this.categoryName;
+		data["defaultDurationMinutes"] = this.defaultDurationMinutes;
+		data["defaultPriceAmount"] = this.defaultPriceAmount;
+		data["depositValue"] = this.depositValue;
+		data["isActive"] = this.isActive;
+		if (Array.isArray(this.staffServices)) {
+			data["staffServices"] = [];
+			for (let item of this.staffServices) data["staffServices"].push(item ? item.toJSON() : (undefined as any));
+		}
+		return data;
+	}
 }
 
 export interface IUpdateSalonServiceCommand {
-    salonId: string;
-    serviceId: string;
-    name: string;
-    description: string | undefined;
-    categoryName: string | undefined;
-    defaultDurationMinutes: number;
-    defaultPriceAmount: number;
-    depositValue: number | undefined;
-    isActive: boolean;
-    staffServices: StaffServiceInput[];
+	salonId: string;
+	serviceId: string;
+	name: string;
+	description: string | undefined;
+	categoryName: string | undefined;
+	defaultDurationMinutes: number;
+	defaultPriceAmount: number;
+	depositValue: number | undefined;
+	isActive: boolean;
+	staffServices: StaffServiceInput[];
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class UpdateSalonSetupCommand implements IUpdateSalonSetupCommand {
-    salonId!: string;
-    name!: string;
-    slug!: string;
-    timezone!: string;
-    currency!: string;
-    phone!: string | undefined;
-    email!: string | undefined;
-    countryCode!: string | undefined;
-    city!: string | undefined;
-    address!: string | undefined;
-    postalCode!: string | undefined;
-    isActive!: boolean;
-    allowOnlineBooking!: boolean;
-    depositValue!: number;
-    minAdvanceMinutes!: number;
-    maxAdvanceDays!: number;
-    cancellationCutoffMinutes!: number;
-    allowCustomerCancellation!: boolean;
-    businessHours!: SalonBusinessHourInput[];
+	salonId!: string;
+	name!: string;
+	slug!: string;
+	timezone!: string;
+	currency!: string;
+	phone!: string | undefined;
+	email!: string | undefined;
+	countryCode!: string | undefined;
+	city!: string | undefined;
+	address!: string | undefined;
+	postalCode!: string | undefined;
+	isActive!: boolean;
+	allowOnlineBooking!: boolean;
+	depositValue!: number;
+	minAdvanceMinutes!: number;
+	maxAdvanceDays!: number;
+	cancellationCutoffMinutes!: number;
+	allowCustomerCancellation!: boolean;
+	businessHours!: SalonBusinessHourInput[];
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IUpdateSalonSetupCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-        if (!data) {
-            this.businessHours = [];
-        }
-    }
+	constructor(data?: IUpdateSalonSetupCommand) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+		if (!data) {
+			this.businessHours = [];
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.salonId = _data["salonId"];
-            this.name = _data["name"];
-            this.slug = _data["slug"];
-            this.timezone = _data["timezone"];
-            this.currency = _data["currency"];
-            this.phone = _data["phone"];
-            this.email = _data["email"];
-            this.countryCode = _data["countryCode"];
-            this.city = _data["city"];
-            this.address = _data["address"];
-            this.postalCode = _data["postalCode"];
-            this.isActive = _data["isActive"];
-            this.allowOnlineBooking = _data["allowOnlineBooking"];
-            this.depositValue = _data["depositValue"];
-            this.minAdvanceMinutes = _data["minAdvanceMinutes"];
-            this.maxAdvanceDays = _data["maxAdvanceDays"];
-            this.cancellationCutoffMinutes = _data["cancellationCutoffMinutes"];
-            this.allowCustomerCancellation = _data["allowCustomerCancellation"];
-            if (Array.isArray(_data["businessHours"])) {
-                this.businessHours = [] as any;
-                for (let item of _data["businessHours"])
-                    this.businessHours!.push(SalonBusinessHourInput.fromJS(item));
-            }
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.salonId = _data["salonId"];
+			this.name = _data["name"];
+			this.slug = _data["slug"];
+			this.timezone = _data["timezone"];
+			this.currency = _data["currency"];
+			this.phone = _data["phone"];
+			this.email = _data["email"];
+			this.countryCode = _data["countryCode"];
+			this.city = _data["city"];
+			this.address = _data["address"];
+			this.postalCode = _data["postalCode"];
+			this.isActive = _data["isActive"];
+			this.allowOnlineBooking = _data["allowOnlineBooking"];
+			this.depositValue = _data["depositValue"];
+			this.minAdvanceMinutes = _data["minAdvanceMinutes"];
+			this.maxAdvanceDays = _data["maxAdvanceDays"];
+			this.cancellationCutoffMinutes = _data["cancellationCutoffMinutes"];
+			this.allowCustomerCancellation = _data["allowCustomerCancellation"];
+			if (Array.isArray(_data["businessHours"])) {
+				this.businessHours = [] as any;
+				for (let item of _data["businessHours"]) this.businessHours!.push(SalonBusinessHourInput.fromJS(item));
+			}
+		}
+	}
 
-    static fromJS(data: any): UpdateSalonSetupCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new UpdateSalonSetupCommand();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): UpdateSalonSetupCommand {
+		data = typeof data === "object" ? data : {};
+		let result = new UpdateSalonSetupCommand();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["salonId"] = this.salonId;
-        data["name"] = this.name;
-        data["slug"] = this.slug;
-        data["timezone"] = this.timezone;
-        data["currency"] = this.currency;
-        data["phone"] = this.phone;
-        data["email"] = this.email;
-        data["countryCode"] = this.countryCode;
-        data["city"] = this.city;
-        data["address"] = this.address;
-        data["postalCode"] = this.postalCode;
-        data["isActive"] = this.isActive;
-        data["allowOnlineBooking"] = this.allowOnlineBooking;
-        data["depositValue"] = this.depositValue;
-        data["minAdvanceMinutes"] = this.minAdvanceMinutes;
-        data["maxAdvanceDays"] = this.maxAdvanceDays;
-        data["cancellationCutoffMinutes"] = this.cancellationCutoffMinutes;
-        data["allowCustomerCancellation"] = this.allowCustomerCancellation;
-        if (Array.isArray(this.businessHours)) {
-            data["businessHours"] = [];
-            for (let item of this.businessHours)
-                data["businessHours"].push(item ? item.toJSON() : undefined as any);
-        }
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["salonId"] = this.salonId;
+		data["name"] = this.name;
+		data["slug"] = this.slug;
+		data["timezone"] = this.timezone;
+		data["currency"] = this.currency;
+		data["phone"] = this.phone;
+		data["email"] = this.email;
+		data["countryCode"] = this.countryCode;
+		data["city"] = this.city;
+		data["address"] = this.address;
+		data["postalCode"] = this.postalCode;
+		data["isActive"] = this.isActive;
+		data["allowOnlineBooking"] = this.allowOnlineBooking;
+		data["depositValue"] = this.depositValue;
+		data["minAdvanceMinutes"] = this.minAdvanceMinutes;
+		data["maxAdvanceDays"] = this.maxAdvanceDays;
+		data["cancellationCutoffMinutes"] = this.cancellationCutoffMinutes;
+		data["allowCustomerCancellation"] = this.allowCustomerCancellation;
+		if (Array.isArray(this.businessHours)) {
+			data["businessHours"] = [];
+			for (let item of this.businessHours) data["businessHours"].push(item ? item.toJSON() : (undefined as any));
+		}
+		return data;
+	}
 }
 
 export interface IUpdateSalonSetupCommand {
-    salonId: string;
-    name: string;
-    slug: string;
-    timezone: string;
-    currency: string;
-    phone: string | undefined;
-    email: string | undefined;
-    countryCode: string | undefined;
-    city: string | undefined;
-    address: string | undefined;
-    postalCode: string | undefined;
-    isActive: boolean;
-    allowOnlineBooking: boolean;
-    depositValue: number;
-    minAdvanceMinutes: number;
-    maxAdvanceDays: number;
-    cancellationCutoffMinutes: number;
-    allowCustomerCancellation: boolean;
-    businessHours: SalonBusinessHourInput[];
+	salonId: string;
+	name: string;
+	slug: string;
+	timezone: string;
+	currency: string;
+	phone: string | undefined;
+	email: string | undefined;
+	countryCode: string | undefined;
+	city: string | undefined;
+	address: string | undefined;
+	postalCode: string | undefined;
+	isActive: boolean;
+	allowOnlineBooking: boolean;
+	depositValue: number;
+	minAdvanceMinutes: number;
+	maxAdvanceDays: number;
+	cancellationCutoffMinutes: number;
+	allowCustomerCancellation: boolean;
+	businessHours: SalonBusinessHourInput[];
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class UpdateSalonStaffRequest implements IUpdateSalonStaffRequest {
-    publicName!: string | undefined;
-    biography!: string | undefined;
-    displayColor!: string | undefined;
-    isBookable!: boolean;
-    acceptsOnline!: boolean;
-    isActive!: boolean;
+	publicName!: string | undefined;
+	biography!: string | undefined;
+	displayColor!: string | undefined;
+	isBookable!: boolean;
+	acceptsOnline!: boolean;
+	isActive!: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 
-    constructor(data?: IUpdateSalonStaffRequest) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
+	constructor(data?: IUpdateSalonStaffRequest) {
+		if (data) {
+			for (var property in data) {
+				if (data.hasOwnProperty(property)) (this as any)[property] = (data as any)[property];
+			}
+		}
+	}
 
-    init(_data?: any) {
-        if (_data) {
-            for (var property in _data) {
-                if (_data.hasOwnProperty(property))
-                    this[property] = _data[property];
-            }
-            this.publicName = _data["publicName"];
-            this.biography = _data["biography"];
-            this.displayColor = _data["displayColor"];
-            this.isBookable = _data["isBookable"];
-            this.acceptsOnline = _data["acceptsOnline"];
-            this.isActive = _data["isActive"];
-        }
-    }
+	init(_data?: any) {
+		if (_data) {
+			for (var property in _data) {
+				if (_data.hasOwnProperty(property)) this[property] = _data[property];
+			}
+			this.publicName = _data["publicName"];
+			this.biography = _data["biography"];
+			this.displayColor = _data["displayColor"];
+			this.isBookable = _data["isBookable"];
+			this.acceptsOnline = _data["acceptsOnline"];
+			this.isActive = _data["isActive"];
+		}
+	}
 
-    static fromJS(data: any): UpdateSalonStaffRequest {
-        data = typeof data === 'object' ? data : {};
-        let result = new UpdateSalonStaffRequest();
-        result.init(data);
-        return result;
-    }
+	static fromJS(data: any): UpdateSalonStaffRequest {
+		data = typeof data === "object" ? data : {};
+		let result = new UpdateSalonStaffRequest();
+		result.init(data);
+		return result;
+	}
 
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        for (var property in this) {
-            if (this.hasOwnProperty(property))
-                data[property] = this[property];
-        }
-        data["publicName"] = this.publicName;
-        data["biography"] = this.biography;
-        data["displayColor"] = this.displayColor;
-        data["isBookable"] = this.isBookable;
-        data["acceptsOnline"] = this.acceptsOnline;
-        data["isActive"] = this.isActive;
-        return data;
-    }
+	toJSON(data?: any) {
+		data = typeof data === "object" ? data : {};
+		for (var property in this) {
+			if (this.hasOwnProperty(property)) data[property] = this[property];
+		}
+		data["publicName"] = this.publicName;
+		data["biography"] = this.biography;
+		data["displayColor"] = this.displayColor;
+		data["isBookable"] = this.isBookable;
+		data["acceptsOnline"] = this.acceptsOnline;
+		data["isActive"] = this.isActive;
+		return data;
+	}
 }
 
 export interface IUpdateSalonStaffRequest {
-    publicName: string | undefined;
-    biography: string | undefined;
-    displayColor: string | undefined;
-    isBookable: boolean;
-    acceptsOnline: boolean;
-    isActive: boolean;
+	publicName: string | undefined;
+	biography: string | undefined;
+	displayColor: string | undefined;
+	isBookable: boolean;
+	acceptsOnline: boolean;
+	isActive: boolean;
 
-    [key: string]: any;
+	[key: string]: any;
 }
 
 export class ApiException extends Error {
-    override message: string;
-    status: number;
-    response: string;
-    headers: { [key: string]: any; };
-    result: any;
+	override message: string;
+	status: number;
+	response: string;
+	headers: { [key: string]: any };
+	result: any;
 
-    constructor(message: string, status: number, response: string, headers: { [key: string]: any; }, result: any) {
-        super();
+	constructor(message: string, status: number, response: string, headers: { [key: string]: any }, result: any) {
+		super();
 
-        this.message = message;
-        this.status = status;
-        this.response = response;
-        this.headers = headers;
-        this.result = result;
-    }
+		this.message = message;
+		this.status = status;
+		this.response = response;
+		this.headers = headers;
+		this.result = result;
+	}
 
-    protected isApiException = true;
+	protected isApiException = true;
 
-    static isApiException(obj: any): obj is ApiException {
-        return obj.isApiException === true;
-    }
+	static isApiException(obj: any): obj is ApiException {
+		return obj.isApiException === true;
+	}
 }
 
-function throwException(message: string, status: number, response: string, headers: { [key: string]: any; }, result?: any): any {
-    if (result !== null && result !== undefined)
-        throw result;
-    else
-        throw new ApiException(message, status, response, headers, null);
+function throwException(message: string, status: number, response: string, headers: { [key: string]: any }, result?: any): any {
+	if (result !== null && result !== undefined) throw result;
+	else throw new ApiException(message, status, response, headers, null);
 }
