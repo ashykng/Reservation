@@ -35,7 +35,7 @@ The Aspire dashboard will open automatically, showing the application URLs and l
 
 ## API Gateway
 
-Aspire runs a YARP-based API gateway as the public entry point for backend requests. The gateway forwards requests to the Web API using Aspire service discovery, preserving paths such as `/api/bookings` and `/scalar`. The frontend receives the gateway URL through `BACKEND_API_URL`; the Web API itself is kept internal to the Aspire application.
+Aspire runs a YARP-based API gateway as the public entry point for backend requests. The gateway forwards requests to the Web API using Aspire service discovery, preserving paths such as `/api/bookings` and `/scalar`. The frontend receives the gateway URL through `BACKEND_API_URL`; the Web API itself is kept internal to the Aspire application. Gateway errors and failed `5xx` responses are also written to daily rolling files under `src/Gateway/logs`, independently of Aspire's logs; files older than the 30 most recent daily files are removed automatically.
 
 ## Booking API
 
