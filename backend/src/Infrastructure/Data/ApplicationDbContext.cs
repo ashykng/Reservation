@@ -52,6 +52,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplica
 
     public virtual DbSet<StaffWorkingHour> staff_working_hours { get; set; }
 
+    public virtual DbSet<TelegramBookingSession> telegram_booking_sessions { get; set; }
+
     public virtual DbSet<User> users { get; set; }
 
     public virtual DbSet<VBookingSummary> v_booking_summaries { get; set; }

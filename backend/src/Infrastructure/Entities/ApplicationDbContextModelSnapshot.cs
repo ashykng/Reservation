@@ -1046,6 +1046,48 @@ namespace backend.Infrastructure.Entities
                     b.ToTable("staff_working_hours");
                 });
 
+            modelBuilder.Entity("backend.Domain.Entities.TelegramBookingSession", b =>
+                {
+                    b.Property<long>("chat_id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("chat_id"));
+
+                    b.Property<string>("booking_code")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("customer_name")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("customer_phone")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid?>("salon_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("service_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("staff_membership_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("state")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("updated_at")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("chat_id");
+
+                    b.ToTable("telegram_booking_sessions");
+                });
+
             modelBuilder.Entity("backend.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("id")

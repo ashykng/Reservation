@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: reservation
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reservation-config
+  namespace: reservation
+data:
+  POSTGRES_DB: Reservation
+  POSTGRES_USER: postgres
+  PUBLIC_DOMAIN: reservation.example.com

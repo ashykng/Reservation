@@ -69,7 +69,7 @@ public sealed class @CreateBookingCommandHandler(
             customer_id = customer.id,
             booking_code = CreateBookingCode(),
             status = BookingStatus.Confirmed,
-            source = "online",
+            source = request.Source,
             currency = availability.Currency,
             total_price_amount = availability.TotalPrice,
             deposit_amount_due = availability.DepositAmountDue,

@@ -1,0 +1,6 @@
+bin/
+obj/
+artifacts/
+logs/
+appsettings.Development.json
+*.DotSettings.user

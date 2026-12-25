@@ -7,13 +7,15 @@ builder.AddAzureContainerAppEnvironment("aca-env");
 var databaseServer = builder
     .AddAzurePostgresFlexibleServer(Services.DatabaseServer)
     .WithPasswordAuthentication()
-    .RunAsContainer(container => 
+    .RunAsContainer(container =>
         container.WithLifetime(ContainerLifetime.Persistent))
     .AddDatabase(Services.Database);
 
 var web = builder.AddProject<Projects.Web>(Services.WebApi)
     .WithReference(databaseServer)
     .WaitFor(databaseServer)
+    .WithEnvironment("Telegram__BotToken", builder.Configuration["Telegram:BotToken"] ?? string.Empty)
+    .WithEnvironment("Telegram__WebhookSecret", builder.Configuration["Telegram:WebhookSecret"] ?? string.Empty)
     .WithAspNetCoreEnvironment();
 
 if (builder.ExecutionContext.IsRunMode)

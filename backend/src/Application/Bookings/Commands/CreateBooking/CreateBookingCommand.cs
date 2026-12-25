@@ -8,7 +8,8 @@ public sealed record CreateBookingCommand(
     string CustomerPhone,
     string? CustomerEmail,
     IReadOnlyList<BookingServiceSelection> Services,
-    string? CustomerNote) : IRequest<BookingReceipt>;
+    string? CustomerNote,
+    string Source = "online") : IRequest<BookingReceipt>;
 
 public sealed class CreateBookingCommandValidator : AbstractValidator<CreateBookingCommand>
 {

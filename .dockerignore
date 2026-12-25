@@ -1,0 +1,12 @@
+**/.git
+**/.vs
+**/.idea
+**/.vscode
+**/bin
+**/obj
+**/artifacts
+**/node_modules
+**/.next
+**/.env
+**/.env.local
+**/*.log

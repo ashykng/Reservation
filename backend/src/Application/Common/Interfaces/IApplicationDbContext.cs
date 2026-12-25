@@ -46,6 +46,8 @@ public interface IApplicationDbContext
 
     DbSet<StaffWorkingHour> staff_working_hours { get; }
 
+    DbSet<TelegramBookingSession> telegram_booking_sessions { get; }
+
     DbSet<User> users { get; }
 
     DbSet<VBookingSummary> v_booking_summaries { get; }

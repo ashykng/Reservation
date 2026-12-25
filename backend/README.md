@@ -58,7 +58,10 @@ POST /api/bookings/availability
 {
   "salonId": "00000000-0000-0000-0000-000000000001",
   "services": [
-    { "serviceId": "00000000-0000-0000-0000-000000000002", "staffMembershipId": null }
+    {
+      "serviceId": "00000000-0000-0000-0000-000000000002",
+      "staffMembershipId": null
+    }
   ]
 }
 ```
@@ -91,7 +94,7 @@ Create a new query:
 dotnet new ca-usecase -n GetTodos -fn TodoLists -ut query -rt TodosVm
 ```
 
-If you encounter the error *"No templates or subcommands found matching: 'ca-usecase'."*, install the template and try again:
+If you encounter the error _"No templates or subcommands found matching: 'ca-usecase'."_, install the template and try again:
 
 ```bash
 dotnet new install Clean.Architecture.Solution.Template::11.0.0
@@ -102,6 +105,7 @@ dotnet new install Clean.Architecture.Solution.Template::11.0.0
 The solution contains unit, integration, and functional tests.
 
 To run the tests:
+
 ```bash
 dotnet test
 ```
@@ -119,6 +123,7 @@ To deploy the solution to Azure, see the [deployment guide](https://cleanarchite
 Key design decisions are documented as [Architecture Decision Records](docs/decisions/).
 
 ## Help
+
 To learn more about the template go to the [project website](https://cleanarchitecture.jasontaylor.dev). Here you can find additional guidance, request new features, report a bug, and discuss the template with other users.
 
 ## Salon Setup and Staff Onboarding
@@ -147,3 +152,34 @@ Register and sign in through the Identity API before using salon management rout
 - `POST /api/bookings/{bookingId}/payments` lets an authenticated salon member record a manually confirmed payment; `GET /api/bookings/{bookingId}/payments?salonId={salonId}` returns the payment history and receipts. These routes do not call a payment gateway.
 
 Salon setup routes require a bearer token. Staff must register an Identity account before a manager can add them to a salon.
+
+## Telegram Booking Bot
+
+The Telegram bot is limited to public booking actions: choose a salon and service, find the earliest slot, create a booking, and cancel it by booking code and customer phone.
+
+Configure the Web API from the environment; never commit the bot token:
+
+```sh
+export Telegram__BotToken='<new-bot-token-from-BotFather>'
+export Telegram__WebhookSecret='<long-random-webhook-secret>'
+dotnet run --project ./src/AppHost
+```
+
+The public AppHost/Gateway URL must expose `POST /api/telegram/webhook`. With an HTTPS tunnel or production gateway URL:
+
+```text
+https://<public-host>/api/telegram/webhook
+```
+
+Set the Telegram webhook with the same secret header and rotate the bot token after it has been exposed:
+
+```http
+POST https://api.telegram.org/bot<new-token>/setWebhook
+Content-Type: application/json
+
+{
+  "url": "https://<public-host>/api/telegram/webhook",
+  "secret_token": "<long-random-webhook-secret>",
+  "allowed_updates": ["message", "callback_query"]
+}
+```

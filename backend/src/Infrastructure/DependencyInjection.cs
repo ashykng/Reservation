@@ -21,6 +21,11 @@ public static class DependencyInjection
         var redisConnectionString = builder.Configuration.GetConnectionString(Services.Redis);
         Guard.Against.Null(redisConnectionString, message: $"Connection string '{Services.Redis}' not found.");
 
+        var redis = StackExchange.Redis.ConnectionMultiplexer.Connect(redisConnectionString);
+        builder.Services.AddDataProtection()
+            .SetApplicationName("Reservation")
+            .PersistKeysToStackExchangeRedis(redis, "reservation:data-protection-keys");
+
         builder.Services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
         builder.Services.AddScoped<ISaveChangesInterceptor, DispatchDomainEventsInterceptor>();
 

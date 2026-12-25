@@ -32,6 +32,13 @@ public static class DependencyInjection
         });
 
         builder.Services.AddCors();
+
+        builder.Services.AddHttpClient("telegram", client =>
+        {
+            client.BaseAddress = new Uri("https://api.telegram.org/");
+            client.Timeout = TimeSpan.FromSeconds(20);
+        });
+        builder.Services.AddScoped<TelegramBookingBot>();
     }
 
     public static void AddKeyVaultIfConfigured(this IHostApplicationBuilder builder)

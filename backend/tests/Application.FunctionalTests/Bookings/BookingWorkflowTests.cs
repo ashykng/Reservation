@@ -4,6 +4,7 @@ using backend.Application.Bookings.Commands.CreateBooking;
 using backend.Application.Bookings.Commands.ExpireUnpaidBookings;
 using backend.Application.Bookings.Commands.RegisterBookingPayment;
 using backend.Application.Bookings.Queries.FindBookingAvailability;
+using backend.Application.Bookings.Queries.FindBookingForCancellation;
 using backend.Application.Bookings.Queries.GetBookingPaymentHistory;
 using backend.Application.Common.Exceptions;
 using backend.Domain.Entities;
@@ -303,6 +304,27 @@ public sealed class BookingWorkflowTests : TestBase
         orderedBookings[0].EstimatedEndAt.ShouldBeLessThanOrEqualTo(orderedBookings[1].StartsAt);
         (await TestApp.CountAsync<Booking>()).ShouldBe(2);
         (await TestApp.CountAsync<BookingItem>()).ShouldBe(4);
+    }
+
+    [Test]
+    public async Task TelegramLookupFindsBookingByCodeAndPhone()
+    {
+        var scenario = await SalonScenarioBuilder.CreateAsync();
+        var booking = await TestApp.SendAsync(CreateBookingCommand(scenario));
+
+        var lookup = await TestApp.SendAsync(new FindBookingForCancellationQuery(
+            booking.BookingCode.ToLowerInvariant(),
+            "+15551110000"));
+
+        lookup.ShouldNotBeNull();
+        lookup!.BookingId.ShouldBe(booking.Id);
+        lookup.SalonId.ShouldBe(scenario.SalonId);
+
+        var wrongLookup = await TestApp.SendAsync(new FindBookingForCancellationQuery(
+            booking.BookingCode,
+            "+10000000000"));
+
+        wrongLookup.ShouldBeNull();
     }
 
     private static Task<BookingAvailability?> FindAvailabilityAsync(SalonScenario scenario) =>
