@@ -1,10 +1,24 @@
 # Reservation
 
+## Local development with Aspire
+
+Run the AppHost from the repository root:
+
+```sh
+dotnet run --project backend/src/AppHost
+```
+
+Aspire creates/references PostgreSQL and Redis and injects their connection strings into the Web API. It also provides the Gateway URL to Next.js as `BACKEND_API_URL`. Values are passed directly to each service process; Aspire does not need or generate a `.env` file. Do not put credentials in checked-in `launchSettings.json`; for optional Telegram credentials, use AppHost user-secrets as shown below.
+
 ## Docker deployment
 
 ```sh
-cp .env.example .env
-# Edit .env: set POSTGRES_PASSWORD, PUBLIC_DOMAIN, and Telegram values
+# Compose is independent of Aspire; pass deployment values through your shell/CI secret store.
+export POSTGRES_PASSWORD='<LONG-RANDOM-PASSWORD>'
+export PUBLIC_DOMAIN='reservation.example.com'
+# Optional Telegram integration:
+export TELEGRAM_BOT_TOKEN=''
+export TELEGRAM_WEBHOOK_SECRET=''
 
 docker compose up -d --build
 
@@ -17,6 +31,13 @@ Requirements:
 - DNS A/AAAA records for `PUBLIC_DOMAIN` pointing to the server
 - Ports `80`, `443`, and `443/udp` open in the server firewall
 - A Linux server with Docker Engine and Docker Compose
+
+No `.env` file is used. Do not put production credentials in a checked-in launch profile. For local development, prefer the Aspire AppHost; its resource references provide PostgreSQL, Redis, and service URLs directly to each service without creating an intermediate `.env` file. Optional Telegram credentials can be supplied to AppHost through .NET user-secrets:
+
+```sh
+dotnet user-secrets set "Telegram:BotToken" '<BOT-TOKEN>' --project backend/src/AppHost/AppHost.csproj
+dotnet user-secrets set "Telegram:WebhookSecret" '<WEBHOOK-SECRET>' --project backend/src/AppHost/AppHost.csproj
+```
 
 Caddy automatically obtains HTTPS certificates for `PUBLIC_DOMAIN`. The `/api/*` routes go to the Gateway and all other routes go to Next.js.
 

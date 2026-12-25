@@ -11,7 +11,9 @@
         "DOTNET_ENVIRONMENT": "Development",
         "ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS": "true",
         "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21173",
-        "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22053"
+        "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22053",
+        "Telegram__BotToken": "9160998684:AAHPdyxAZxpeiRf-zrmZRjYXzS3DoK3drYI",
+        "Telegram__WebhookSecret": ""
       }
     },
     "http": {
@@ -25,7 +27,9 @@
         "DOTNET_ENVIRONMENT": "Development",
         "ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS": "true",
         "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:19221",
-        "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20000"
+        "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20000",
+        "Telegram__BotToken": "9160998684:AAHPdyxAZxpeiRf-zrmZRjYXzS3DoK3drYI",
+        "Telegram__WebhookSecret": ""
       }
     },
     "manifest": {

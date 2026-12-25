@@ -14,9 +14,22 @@ var databaseServer = builder
 var web = builder.AddProject<Projects.Web>(Services.WebApi)
     .WithReference(databaseServer)
     .WaitFor(databaseServer)
-    .WithEnvironment("Telegram__BotToken", builder.Configuration["Telegram:BotToken"] ?? string.Empty)
-    .WithEnvironment("Telegram__WebhookSecret", builder.Configuration["Telegram:WebhookSecret"] ?? string.Empty)
     .WithAspNetCoreEnvironment();
+
+// Aspire injects referenced connection strings and service URLs directly into each
+// process; no intermediate .env file is needed. Optional credentials come from
+// AppHost user-secrets or the AppHost process environment, never checked-in settings.
+var telegramBotToken = builder.Configuration["Telegram:BotToken"];
+if (!string.IsNullOrWhiteSpace(telegramBotToken))
+{
+    web.WithEnvironment("Telegram__BotToken", telegramBotToken);
+}
+
+var telegramWebhookSecret = builder.Configuration["Telegram:WebhookSecret"];
+if (!string.IsNullOrWhiteSpace(telegramWebhookSecret))
+{
+    web.WithEnvironment("Telegram__WebhookSecret", telegramWebhookSecret);
+}
 
 if (builder.ExecutionContext.IsRunMode)
 {

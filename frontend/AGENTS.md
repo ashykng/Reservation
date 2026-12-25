@@ -28,9 +28,9 @@ Before finishing a substantive change, run the narrowest relevant tests first, t
 
 ## Environment and Local Setup
 
--   Copy or preserve `.env.example` as `.env.local`.
+-   Prefer running the frontend through the Aspire AppHost, which injects `BACKEND_API_URL`. For direct runs, provide it through the process environment; do not require a `.env.local` file.
 -   `BACKEND_API_URL` is the backend origin only; do not include `/api`. The API client adds `/api/...` itself.
--   `.env.local` is ignored and must never be committed or exposed in examples.
+-   Do not commit environment files or secrets; use Aspire references, process environment, or a local secret store.
 -   Backend development profile default: `http://localhost:5229`.
 -   Sentry variables are optional local configuration. Never log auth tokens, refresh tokens, or personal customer data.
 
@@ -148,7 +148,7 @@ The repository name and test folders reference clean architecture, but the imple
 -   Does the UI remain Persian and RTL, including date/time and currency presentation?
 -   Are loading, success, empty, and error states handled?
 -   Did tests cover the new or changed behavior?
--   Are `.env*` files, except `.env.example`, untracked and unchanged?
+-   Are environment files and secrets excluded from commits?
 -   Did the change avoid `.next`, `node_modules`, IDE files, and build artifacts?
 
 ## Current Product Constraints to Preserve

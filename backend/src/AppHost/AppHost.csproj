@@ -5,6 +5,7 @@
     <RootNamespace>backend.AppHost</RootNamespace>
     <AssemblyName>backend.AppHost</AssemblyName>
     <AspireUseCliBundle>true</AspireUseCliBundle>
+    <UserSecretsId>Reservation-AppHost-Development</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
