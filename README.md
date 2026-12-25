@@ -10,6 +10,10 @@ dotnet run --project backend/src/AppHost
 
 Aspire creates/references PostgreSQL and Redis and injects their connection strings into the Web API. It also provides the Gateway URL to Next.js as `BACKEND_API_URL`. Values are passed directly to each service process; Aspire does not need or generate a `.env` file. Do not put credentials in checked-in `launchSettings.json`; for optional Telegram credentials, use AppHost user-secrets as shown below.
 
+### Android and iOS app
+
+The Kotlin Multiplatform client lives in [Mobile/README.md](Mobile/README.md). It displays the Aspire-hosted frontend in Android WebView and iOS WKWebView. Aspire keeps the frontend at `http://localhost:3000`; Android emulators use `http://10.0.2.2:3000`, while the iOS simulator uses `http://localhost:3000`. Start Aspire first, then run the desired native app from Android Studio or Xcode.
+
 ## Docker deployment
 
 ```sh

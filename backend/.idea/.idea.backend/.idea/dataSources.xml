@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourceManagerImpl" format="xml" multifile-model="true">
-    <data-source source="LOCAL" name="postgres" uuid="91cd4c14-d728-4af0-aa73-294acc113c5b">
+    <data-source source="LOCAL" name="postgres" uuid="d8e47dd9-c569-479a-ba5e-e9dac9aae608">
       <driver-ref>postgresql</driver-ref>
       <synchronize>true</synchronize>
       <jdbc-driver>org.postgresql.Driver</jdbc-driver>
-      <jdbc-url>jdbc:postgresql://localhost:24056/?password=rzwdeYQuGK%7Dd%7D*V*Z%7BVNmN&amp;user=xkHuAsdUvX</jdbc-url>
+      <jdbc-url>jdbc:postgresql://localhost:26372/?password=WvPZ%296R7eByP_mxm0Px*8%7E&amp;user=FAgMkXXVCR</jdbc-url>
       <jdbc-additional-properties>
         <property name="aspireResourceId" value="postgres-3817cc5c" />
+      </jdbc-additional-properties>
+      <working-dir>$ProjectFileDir$</working-dir>
+    </data-source>
+    <data-source source="LOCAL" name="redis" uuid="9cc96153-a166-4600-9f0a-608e80d1836f">
+      <driver-ref>redis</driver-ref>
+      <synchronize>true</synchronize>
+      <jdbc-driver>jdbc.RedisDriver</jdbc-driver>
+      <jdbc-url>jdbc:redis://GBG0rsdeJnYS07vgPxxh5D@localhost:49522?ssl=true</jdbc-url>
+      <jdbc-additional-properties>
+        <property name="aspireResourceId" value="redis-adntxmqj" />
       </jdbc-additional-properties>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>

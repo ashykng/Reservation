@@ -49,7 +49,6 @@ var gateway = builder.AddProject<Projects.Gateway>(Services.ApiGateway)
     });
 
 builder.AddJavaScriptApp(Services.WebFrontend, "../../../frontend", "dev")
-    .WithHttpEndpoint(env: "PORT")
     .WithReference(gateway)
     .WithEnvironment("BACKEND_API_URL", gateway.GetEndpoint("http"))
     .WaitFor(gateway)
