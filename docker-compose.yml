@@ -1,0 +1,94 @@
+services:
+    postgres:
+        image: postgres:18-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: Reservation
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the shell or deployment secret store}
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U postgres -d Reservation"]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+    redis:
+        image: redis:8-alpine
+        restart: unless-stopped
+        command: ["redis-server", "--appendonly", "yes"]
+        volumes:
+            - redis_data:/data
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+    web:
+        build:
+            context: ./backend
+            dockerfile: Dockerfile
+            target: web
+        restart: unless-stopped
+        environment:
+            ASPNETCORE_ENVIRONMENT: Production
+            ConnectionStrings__Reservation: Host=postgres;Port=5432;Database=Reservation;Username=postgres;Password=${POSTGRES_PASSWORD}
+            ConnectionStrings__redis: redis:6379
+            Telegram__BotToken: ${TELEGRAM_BOT_TOKEN:-}
+            Telegram__WebhookSecret: ${TELEGRAM_WEBHOOK_SECRET:-}
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+
+    gateway:
+        build:
+            context: ./backend
+            dockerfile: Dockerfile
+            target: gateway
+        restart: unless-stopped
+        environment:
+            ASPNETCORE_ENVIRONMENT: Production
+            ReverseProxy__Clusters__webapi-cluster__Destinations__webapi__Address: http://web:8080
+        depends_on:
+            web:
+                condition: service_started
+
+    frontend:
+        build:
+            context: ./frontend
+            dockerfile: Dockerfile
+        restart: unless-stopped
+        environment:
+            BACKEND_API_URL: http://gateway:8080
+        depends_on:
+            gateway:
+                condition: service_started
+
+    caddy:
+        image: caddy:2-alpine
+        restart: unless-stopped
+        environment:
+            PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-localhost}
+        ports:
+            - "80:80"
+            - "443:443"
+            - "443:443/udp"
+        volumes:
+            - ./Caddyfile:/etc/caddy/Caddyfile:ro
+            - caddy_data:/data
+            - caddy_config:/config
+        depends_on:
+            frontend:
+                condition: service_started
+            gateway:
+                condition: service_started
+
+volumes:
+    postgres_data:
+    redis_data:
+    caddy_data:
+    caddy_config:

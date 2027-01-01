@@ -1,0 +1,11 @@
+# Gradle and Kotlin/Native outputs
+.gradle/
+**/build/
+local.properties
+.gradle/config.properties
+
+# Android Studio / IntelliJ machine-specific files
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/shelf/
